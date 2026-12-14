@@ -50,7 +50,7 @@ export const projects = [
     title: { uz: "100 ta o'yin", en: '100 Games' },
     desc: { uz: "Brauzerda o'ynaladigan 100 ta har xil o'yin.", en: '100 different games that run in the browser.' },
     tags: ['JavaScript', GAME],
-    repo: GH + '100-oyin',
+    repo: GH + '100-oyin', live: PAGES + '100-oyin/', img: 'img/100-oyin.webp',
   },
   {
     id: 'gazeta-dokoni',
