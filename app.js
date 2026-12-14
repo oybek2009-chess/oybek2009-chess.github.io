@@ -8,6 +8,7 @@ const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 const phoneQuery = window.matchMedia('(max-width: 540px)');
 
 let currentLang = DEFAULT_LANG;
+let currentFilter = 'all';
 // Screenshots that failed once are not requested again on re-render (e.g. language switch).
 const missingImages = new Set();
 
@@ -87,7 +88,7 @@ function projectCard(p, t, lang) {
 
   const tags = el('ul', { class: 'tags' }, p.tags.map(tag => el('li', { text: label(tag, lang) })));
 
-  return el('article', { class: 'card' }, [
+  return el('article', { class: 'card', 'data-cats': p.cats.join(' '), style: `view-transition-name: card-${p.id}` }, [
     media,
     el('div', { class: 'card-body' }, [
       el('h3', { class: 'card-title', text: title }),
@@ -103,6 +104,7 @@ export function renderProjects(lang) {
   const t = i18n[lang];
   try {
     grid.replaceChildren(...projects.map(p => projectCard(p, t, lang)));
+    applyFilter(currentFilter, false);
   } catch (err) {
     console.error(err);
     grid.replaceChildren(el('p', { class: 'fallback' }, [
@@ -415,6 +417,44 @@ function initReveal() {
   }
 }
 
+// ---------- Project filters ----------
+// Cards stay in the page and are only hidden, so a language switch keeps the chosen filter.
+function applyFilter(filter, announce) {
+  currentFilter = filter;
+  const grid = document.getElementById('project-grid');
+  let shown = 0;
+  for (const card of grid.querySelectorAll('.card')) {
+    const show = filter === 'all' || card.dataset.cats.split(' ').includes(filter);
+    card.hidden = !show;
+    if (show) shown++;
+  }
+  grid.classList.toggle('is-filtered', filter !== 'all');
+  for (const b of document.querySelectorAll('.filter')) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
+  if (announce) {
+    const t = i18n[currentLang];
+    document.getElementById('filter-status').textContent = t.filterCount.replace('{n}', String(shown));
+  }
+}
+
+function initFilters() {
+  const group = document.querySelector('.filters');
+  if (!group) return;
+  for (const b of group.querySelectorAll('.filter')) {
+    const f = b.dataset.filter;
+    const n = f === 'all' ? projects.length : projects.filter(p => p.cats.includes(f)).length;
+    b.querySelector('.filter-count').textContent = String(n);
+  }
+  group.hidden = false;
+  group.addEventListener('click', e => {
+    const b = e.target.closest('.filter');
+    if (!b || b.dataset.filter === currentFilter) return;
+    const run = () => applyFilter(b.dataset.filter, true);
+    // Cards glide to their new places where the browser supports view transitions.
+    if (document.startViewTransition && !reducedMotion.matches) document.startViewTransition(run);
+    else run();
+  });
+}
+
 // ---------- Stats row ----------
 // Project and skill counts come from data.js, so the row stays true as the lists grow.
 // Numbers count up from 0 the first time the row comes into view.
@@ -501,6 +541,7 @@ function init() {
   initCardTilt();
   initCollageParallax();
   initStats();
+  initFilters();
   initReveal();
 
   root.classList.add('ready');

@@ -169,6 +169,14 @@
           <h2 id="projects-title" tabindex="-1" data-i18n="projects">Loyihalar</h2>
           <p data-i18n="projectsSub">Hammasi bepul, brauzerda ishlaydi va o'zbek tilida.</p>
         </div>
+        <!-- Shown by app.js, which also does the filtering. -->
+        <div class="filters" role="group" data-i18n-label="filterLabel" aria-label="Loyihalarni saralash" hidden>
+          <button type="button" class="filter" data-filter="all" aria-pressed="true"><span data-i18n="filterAll">Hammasi</span><span class="filter-count" aria-hidden="true"></span></button>
+          <button type="button" class="filter" data-filter="game" aria-pressed="false"><span data-i18n="filterGame">O'yinlar</span><span class="filter-count" aria-hidden="true"></span></button>
+          <button type="button" class="filter" data-filter="learn" aria-pressed="false"><span data-i18n="filterLearn">Ta'lim</span><span class="filter-count" aria-hidden="true"></span></button>
+          <button type="button" class="filter" data-filter="tools" aria-pressed="false"><span data-i18n="filterTools">Vositalar</span><span class="filter-count" aria-hidden="true"></span></button>
+        </div>
+        <p class="visually-hidden" id="filter-status" aria-live="polite"></p>
         <div class="grid" id="project-grid">
           <!-- Shown only if app.js does not run (JS off, blocked or failed); app.js replaces it. -->
           <p class="fallback">

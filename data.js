@@ -5,6 +5,7 @@ const PAGES = 'https://oybek2009-chess.github.io/';
 export const projects = [
   {
     id: 'shaxmat',
+    cats: ['game', 'learn'],
     title: { uz: 'Shaxmat Akademiyasi', en: 'Chess Academy' },
     desc: { uz: "O'zbek tilidagi shaxmat ilovasi: o'ynash va o'rganish.", en: 'A chess app in Uzbek: play and learn.' },
     tags: ['JavaScript', 'PWA'],
@@ -12,6 +13,7 @@ export const projects = [
   },
   {
     id: 'alloma',
+    cats: ['learn'],
     title: { uz: 'Alloma', en: 'Alloma' },
     desc: { uz: "O'zbek allomalari, ismlar ma'nosi va xalq maqollari to'plami.", en: 'Uzbek scholars, name meanings and folk proverbs in one place.' },
     tags: ['JavaScript'],
@@ -19,6 +21,7 @@ export const projects = [
   },
   {
     id: 'tezyoz',
+    cats: ['learn'],
     title: { uz: 'Tezyoz', en: 'Tezyoz' },
     desc: { uz: "O'zbek va ingliz tillarida yozish tezligi testi.", en: 'Typing speed test in Uzbek and English.' },
     tags: ['JavaScript'],
@@ -26,6 +29,7 @@ export const projects = [
   },
   {
     id: 'aktyorni-top',
+    cats: ['game'],
     title: { uz: 'Aktyorni top!', en: 'Guess the Actor!' },
     desc: { uz: "Rasmga qarab aktyorni topish viktorinasi: Hollywood, o'zbek va xalqaro.", en: 'Guess the actor from a photo: Hollywood, Uzbek and international.' },
     tags: ['JavaScript', GAME],
@@ -33,6 +37,7 @@ export const projects = [
   },
   {
     id: 'kunimiz',
+    cats: ['tools'],
     title: { uz: 'Kunimiz', en: 'Kunimiz' },
     desc: { uz: "Vazifalar, odatlar va qaydlar. Ma'lumotlar faqat qurilmangizda saqlanadi.", en: 'Tasks, habits and notes. Your data stays on your device.' },
     tags: ['Next.js', 'PWA'],
@@ -40,6 +45,7 @@ export const projects = [
   },
   {
     id: 'foydali-ilovalar',
+    cats: ['tools'],
     title: { uz: 'Foydali ilovalar', en: 'Handy Apps' },
     desc: { uz: "O'zbek tilidagi 12 ta foydali brauzer ilovasi.", en: '12 handy browser apps in Uzbek.' },
     tags: ['HTML', 'JavaScript'],
@@ -47,6 +53,7 @@ export const projects = [
   },
   {
     id: '100-oyin',
+    cats: ['game'],
     title: { uz: "100 ta o'yin", en: '100 Games' },
     desc: { uz: "Brauzerda o'ynaladigan 100 ta har xil o'yin.", en: '100 different games that run in the browser.' },
     tags: ['JavaScript', GAME],
@@ -54,6 +61,7 @@ export const projects = [
   },
   {
     id: 'gazeta-dokoni',
+    cats: ['tools'],
     title: { uz: "Gazeta do'koni", en: 'Gazeta' },
     desc: { uz: 'Gazeta uslubidagi tezkor yangiliklar sayti.', en: 'A fast, newspaper-style news site.' },
     tags: ['HTML', 'CSS'],
@@ -84,6 +92,12 @@ export const i18n = {
     aboutText: "Men Oybekman. O'zbek tilida foydali va qiziqarli veb-ilovalar yarataman: o'yinlar, o'quv vositalari va kundalik yordamchilar. Hammasi bepul va brauzerda ishlaydi.",
     aboutCaption: "Do'stlarim bilan (men chapdaman)",
     statProjects: 'ta loyiha',
+    filterLabel: 'Loyihalarni saralash',
+    filterAll: 'Hammasi',
+    filterGame: "O'yinlar",
+    filterLearn: "Ta'lim",
+    filterTools: 'Vositalar',
+    filterCount: "{n} ta loyiha ko'rsatilmoqda",
     statGames: "ta o'yin bitta ilovada",
     statSkills: 'ta texnologiya',
     statFree: 'bepul',
@@ -113,6 +127,12 @@ export const i18n = {
     aboutText: "I'm Oybek. I build useful and fun web apps in Uzbek: games, learning tools and everyday helpers. All of them are free and run in the browser.",
     aboutCaption: "With my friends (I'm on the left)",
     statProjects: 'projects',
+    filterLabel: 'Filter projects',
+    filterAll: 'All',
+    filterGame: 'Games',
+    filterLearn: 'Learning',
+    filterTools: 'Tools',
+    filterCount: 'Showing {n} projects',
     statGames: 'games in one app',
     statSkills: 'technologies',
     statFree: 'free',
