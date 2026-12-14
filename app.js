@@ -126,6 +126,10 @@ export function applyLang(lang) {
     const value = t[node.dataset.i18n];
     if (value !== undefined) node.textContent = value;
   }
+  for (const node of document.querySelectorAll('[data-i18n-alt]')) {
+    const value = t[node.dataset.i18nAlt];
+    if (value !== undefined) node.alt = value;
+  }
   for (const node of document.querySelectorAll('[data-i18n-label]')) {
     const value = t[node.dataset.i18nLabel];
     if (value !== undefined) node.setAttribute('aria-label', value);
@@ -358,7 +362,7 @@ function initReveal() {
     }
   }, { rootMargin: '0px 0px -6% 0px' });
   let cardIndex = 0;
-  for (const node of document.querySelectorAll('.section-head, .card, .skills')) {
+  for (const node of document.querySelectorAll('.section-head, .about-photo, .about-text, .card, .skills')) {
     // Cards in the same row come in one after another.
     if (node.classList.contains('card')) node.style.setProperty('--reveal-delay', `${(cardIndex++ % 3) * 90}ms`);
     node.classList.add('reveal');

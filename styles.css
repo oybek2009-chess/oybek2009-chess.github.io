@@ -637,6 +637,60 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   font-size: 1.05rem;
 }
 
+/* ---------- About ---------- */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+}
+.about-photo {
+  position: relative;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: calc(var(--radius) + 10px);
+  background: var(--surface);
+  box-shadow: var(--shadow-hover), inset 0 1px 0 var(--glass-highlight);
+  rotate: -2deg;
+}
+/* Soft gradient halo behind the frame, in the hero's colours. */
+.about-photo::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--grad-text);
+  filter: blur(28px);
+  opacity: 0.35;
+}
+.about-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.about-photo figcaption {
+  padding: 0.75rem 0.25rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.about-body .section-head { margin-bottom: 1rem; }
+.about-text {
+  margin: 0;
+  max-width: 36rem;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.65;
+}
+@media (max-width: 720px) {
+  .about { grid-template-columns: 1fr; }
+  .about-photo { max-width: 26rem; margin-inline: auto; rotate: -1.5deg; }
+}
+
 /* ---------- Project cards ---------- */
 .grid {
   display: grid;
