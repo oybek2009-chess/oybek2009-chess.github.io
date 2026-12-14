@@ -117,6 +117,20 @@ export function renderProjects(lang) {
 export function renderSkills(lang) {
   const list = document.getElementById('skill-list');
   list.replaceChildren(...skills.map(s => el('li', { text: label(s, lang) })));
+  // Running strip: a second, hidden copy follows the list so the loop has no gap.
+  const marquee = list.closest('.marquee');
+  if (!marquee) return;
+  marquee.querySelector('.skills-copy')?.remove();
+  const running = !reducedMotion.matches;
+  marquee.classList.toggle('is-running', running);
+  if (!running) return;
+  const copy = list.cloneNode(true);
+  copy.removeAttribute('id');
+  copy.classList.add('skills-copy');
+  copy.setAttribute('aria-hidden', 'true');
+  list.after(copy);
+  // About 45px a second, whatever the language makes the list's width.
+  marquee.style.setProperty('--marquee-duration', `${Math.max(18, Math.round(list.scrollWidth / 45))}s`);
 }
 
 export function applyLang(lang) {
@@ -409,7 +423,7 @@ function initReveal() {
     }
   }, { rootMargin: '0px 0px -6% 0px' });
   let cardIndex = 0;
-  for (const node of document.querySelectorAll('.section-head, .about-photo, .about-text, .card, .skills')) {
+  for (const node of document.querySelectorAll('.section-head, .about-photo, .about-text, .card, .marquee, .cta')) {
     // Cards in the same row come in one after another.
     if (node.classList.contains('card')) node.style.setProperty('--reveal-delay', `${(cardIndex++ % 3) * 90}ms`);
     node.classList.add('reveal');

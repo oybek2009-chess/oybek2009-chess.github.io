@@ -194,10 +194,28 @@
           <p data-i18n="skillsSub">Ishlatadigan texnologiyalarim.</p>
         </div>
         <!-- Static copy for when app.js does not run; app.js re-renders it from data.js. -->
+        <!-- app.js adds a hidden copy of the list and sets the strip running (not with reduced motion). -->
+        <div class="marquee">
+        <div class="marquee-track">
         <ul class="skills" id="skill-list">
           <li>JavaScript</li><li>HTML &amp; CSS</li><li>PWA</li><li>TypeScript</li><li>Next.js</li>
           <li>NestJS</li><li>PostgreSQL</li><li>Telegram botlar</li><li>Cloudflare Workers</li><li>Git &amp; GitHub</li>
         </ul>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta-section" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta">
+          <h2 class="cta-title" id="cta-title" data-i18n="ctaTitle">Birga ishlaymizmi?</h2>
+          <p class="cta-text" data-i18n="ctaText">G'oyangiz, taklifingiz yoki savolingiz bo'lsa, Telegram'da yozing. Albatta javob beraman.</p>
+          <a class="btn btn-cta" href="https://t.me/x3_stone" target="_blank" rel="noopener">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="fill" d="M21.94 4.3a1.2 1.2 0 0 0-1.62-1.33L2.7 9.9c-1.1.43-1.07 2 .04 2.38l4.3 1.48 1.66 5.2c.25.8 1.25 1.06 1.86.48l2.43-2.3 4.36 3.2c.72.53 1.75.13 1.93-.74L21.94 4.3zM9.3 14.12l8.5-7.62-6.98 8.84-.3 3.06-1.22-4.28z"/></svg>
+            <span data-i18n="ctaButton">Telegram'da yozish</span>
+          </a>
+        </div>
       </div>
     </section>
   </main>
