@@ -57,7 +57,7 @@ export const projects = [
     title: { uz: "Gazeta do'koni", en: 'Gazeta' },
     desc: { uz: 'Gazeta uslubidagi tezkor yangiliklar sayti.', en: 'A fast, newspaper-style news site.' },
     tags: ['HTML', 'CSS'],
-    repo: GH + 'gazeta-dokoni',
+    repo: GH + 'gazeta-dokoni', live: PAGES + 'gazeta-dokoni/', img: 'img/gazeta-dokoni.webp',
   },
 ];
 
