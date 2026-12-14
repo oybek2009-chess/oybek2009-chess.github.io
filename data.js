@@ -81,6 +81,9 @@ export const i18n = {
     newTab: 'yangi oynada ochiladi',
     skillsSub: 'Ishlatadigan texnologiyalarim.',
     loadError: "Loyihalarni ko'rsatib bo'lmadi. Barcha kodlar GitHub'da.",
+    menuOpen: 'Menyuni ochish',
+    menuClose: 'Menyuni yopish',
+    menuNav: 'Menyu',
   },
   en: {
     tagline: 'I build educational apps and games in Uzbek.',
@@ -99,5 +102,8 @@ export const i18n = {
     newTab: 'opens in a new tab',
     skillsSub: 'Tools I work with.',
     loadError: 'Could not show the projects. All the code is on GitHub.',
+    menuOpen: 'Open menu',
+    menuClose: 'Close menu',
+    menuNav: 'Menu',
   },
 };

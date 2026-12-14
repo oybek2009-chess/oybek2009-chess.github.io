@@ -4,6 +4,8 @@ const LANGS = Object.keys(i18n);
 const DEFAULT_LANG = 'uz';
 const root = document.documentElement;
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+// Same breakpoint as the phone layout in styles.css.
+const phoneQuery = window.matchMedia('(max-width: 540px)');
 
 let currentLang = DEFAULT_LANG;
 // Screenshots that failed once are not requested again on re-render (e.g. language switch).
@@ -124,6 +126,10 @@ export function applyLang(lang) {
     const value = t[node.dataset.i18n];
     if (value !== undefined) node.textContent = value;
   }
+  for (const node of document.querySelectorAll('[data-i18n-label]')) {
+    const value = t[node.dataset.i18nLabel];
+    if (value !== undefined) node.setAttribute('aria-label', value);
+  }
   for (const node of document.querySelectorAll('[data-i18n-aria]')) {
     const value = t[node.dataset.i18nAria];
     if (value !== undefined) {
@@ -137,6 +143,7 @@ export function applyLang(lang) {
   langBtn.textContent = target.toUpperCase();
   langBtn.lang = target;
   updateThemeLabel();
+  updateMenuLabel();
   renderProjects(lang);
   renderSkills(lang);
   root.classList.remove('i18n-pending');
@@ -149,6 +156,68 @@ function updateThemeLabel() {
   const btn = document.getElementById('theme-toggle');
   btn.setAttribute('aria-label', value);
   btn.title = value;
+}
+
+// ---------- Phone menu ----------
+const menuBtn = document.getElementById('menu-toggle');
+const menu = document.getElementById('mobile-menu');
+
+function isMenuOpen() {
+  return menuBtn.getAttribute('aria-expanded') === 'true';
+}
+
+function updateMenuLabel() {
+  const t = i18n[currentLang];
+  const value = isMenuOpen() ? t.menuClose : t.menuOpen;
+  menuBtn.setAttribute('aria-label', value);
+  menuBtn.title = value;
+}
+
+export function setMenuOpen(open) {
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menu.hidden = !open;
+  updateMenuLabel();
+}
+
+function initMenu() {
+  menuBtn.addEventListener('click', () => setMenuOpen(!isMenuOpen()));
+
+  // Any link in the menu navigates somewhere, so the menu is done.
+  menu.addEventListener('click', e => {
+    if (e.target.closest('a')) setMenuOpen(false);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && isMenuOpen()) {
+      setMenuOpen(false);
+      menuBtn.focus();
+    }
+  });
+
+  // A tap or click anywhere else closes it (focus stays where the visitor put it).
+  document.addEventListener('click', e => {
+    if (isMenuOpen() && !menu.contains(e.target) && !menuBtn.contains(e.target)) setMenuOpen(false);
+  });
+
+  // The menu only exists in the phone layout; rotating or resizing past it closes it.
+  phoneQuery.addEventListener('change', e => {
+    if (!e.matches && isMenuOpen()) setMenuOpen(false);
+  });
+}
+
+// ---------- Offline / installable ----------
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (location.protocol !== 'https:' && !local) return;
+  const register = () => {
+    navigator.serviceWorker.register('sw.js').catch(err => {
+      // Offline support is a bonus; the page works the same without it.
+      console.warn('Service worker registration failed:', err);
+    });
+  };
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
 }
 
 export function applyTheme(theme) {
@@ -182,9 +251,13 @@ function init() {
     store('lang', next);
   });
 
+  initMenu();
+
   document.getElementById('year').textContent = String(new Date().getFullYear());
   // Header buttons stay hidden until they work.
   root.classList.add('ready');
+
+  registerServiceWorker();
 }
 
 init();

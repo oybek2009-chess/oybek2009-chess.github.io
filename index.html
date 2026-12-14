@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Oybek — Portfolio</title>
   <meta name="description" content="Oybek — o'zbek tilida ta'lim va o'yin veb-ilovalari yaratadigan dasturchi. Educational apps and games in Uzbek.">
   <meta name="color-scheme" content="light dark">
@@ -20,6 +20,12 @@
   <link rel="canonical" href="https://oybek2009-chess.github.io/">
   <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Oybek">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234361ee'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3EO%3C/text%3E%3C/svg%3E">
   <script>
     (function () {
@@ -62,8 +68,25 @@
             <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>
           </svg>
         </button>
+        <button type="button" class="icon-btn menu-btn" id="menu-toggle"
+                aria-expanded="false" aria-controls="mobile-menu" aria-label="Menyuni ochish">
+          <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
       </div>
     </div>
+    <nav class="mobile-menu" id="mobile-menu" data-i18n-label="menuNav" aria-label="Menyu" hidden>
+      <ul class="container">
+        <li><a href="#projects" data-i18n="projects">Loyihalar</a></li>
+        <li><a href="#skills" data-i18n="skills">Ko'nikmalar</a></li>
+        <li><a href="https://github.com/oybek2009-chess" target="_blank" rel="noopener">GitHub <svg class="icon icon-ext" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17L17 7M8 7h9v9"/></svg></a></li>
+        <li><a href="https://t.me/x3_stone" target="_blank" rel="noopener">Telegram <svg class="icon icon-ext" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17L17 7M8 7h9v9"/></svg></a></li>
+      </ul>
+    </nav>
   </header>
 
   <main id="main" tabindex="-1">
