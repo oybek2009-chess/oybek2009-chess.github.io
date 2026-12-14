@@ -579,6 +579,9 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   .hero-title {
     width: fit-content;
     padding-right: 0.06em; /* the gradient box must cover the italic-ish overhang of "." */
+    /* ...and the descender of "y": line-height is 1, so extend the painted box down without moving the layout. */
+    padding-bottom: 0.18em;
+    margin-bottom: -0.18em;
     background: var(--grad-text);
     background-size: 220% 100%;
     -webkit-background-clip: text;
