@@ -159,8 +159,14 @@ function updateThemeLabel() {
 }
 
 // ---------- Phone menu ----------
+// A full-screen overlay that grows as a circle out of the menu button (styles.css).
+// Opening: un-hide, then add .is-open on the next frame so the clip-path transition runs.
+// Closing: remove .is-open, and set `hidden` only once the circle has shrunk.
 const menuBtn = document.getElementById('menu-toggle');
 const menu = document.getElementById('mobile-menu');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const CLOSE_FALLBACK_MS = 700; // a bit longer than the 450ms transition
+let finishClose = null; // pending end-of-close step, if a close is animating
 
 function isMenuOpen() {
   return menuBtn.getAttribute('aria-expanded') === 'true';
@@ -173,14 +179,49 @@ function updateMenuLabel() {
   menuBtn.title = value;
 }
 
-export function setMenuOpen(open) {
+// The circle grows from the centre of the menu button.
+function setMenuOrigin() {
+  const r = menuBtn.getBoundingClientRect();
+  menu.style.setProperty('--mx', `${r.left + r.width / 2}px`);
+  menu.style.setProperty('--my', `${r.top + r.height / 2}px`);
+}
+
+function hideMenuNow() {
+  finishClose = null;
+  menu.hidden = true;
+  root.classList.remove('menu-visible');
+}
+
+// instant: skip the closing animation (reduced motion, or the layout just changed).
+export function setMenuOpen(open, { instant = false } = {}) {
+  if (open === isMenuOpen()) return;
   menuBtn.setAttribute('aria-expanded', String(open));
-  menu.hidden = !open;
   updateMenuLabel();
+  root.classList.toggle('menu-open', open); // locks page scroll
+
+  if (open) {
+    finishClose = null; // reopened mid-close: keep it visible
+    setMenuOrigin();
+    root.classList.add('menu-visible');
+    menu.hidden = false;
+    menu.getBoundingClientRect(); // commit the closed circle before transitioning from it
+    menu.classList.add('is-open');
+    return;
+  }
+
+  menu.classList.remove('is-open');
+  if (instant || reducedMotion.matches) { hideMenuNow(); return; }
+  const done = () => { if (finishClose === done) hideMenuNow(); };
+  finishClose = done;
+  setTimeout(done, CLOSE_FALLBACK_MS);
 }
 
 function initMenu() {
   menuBtn.addEventListener('click', () => setMenuOpen(!isMenuOpen()));
+
+  menu.addEventListener('transitionend', e => {
+    if (e.target === menu && e.propertyName === 'clip-path' && finishClose) finishClose();
+  });
 
   // Any link in the menu navigates somewhere, so the menu is done.
   menu.addEventListener('click', e => {
@@ -188,21 +229,32 @@ function initMenu() {
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && isMenuOpen()) {
+    if (!isMenuOpen()) return;
+    if (e.key === 'Escape') {
       setMenuOpen(false);
       menuBtn.focus();
+    } else if (e.key === 'Tab') {
+      // Keep keyboard focus within the button and the overlay while it covers the page.
+      const items = [menuBtn, ...menu.querySelectorAll('a[href]')];
+      const first = items[0];
+      const last = items[items.length - 1];
+      const i = items.indexOf(document.activeElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (i === -1 || i === items.length - 1)) { e.preventDefault(); first.focus(); }
     }
   });
 
-  // A tap or click anywhere else closes it (focus stays where the visitor put it).
+  // A tap or click outside the links closes it (focus stays where the visitor put it).
   document.addEventListener('click', e => {
-    if (isMenuOpen() && !menu.contains(e.target) && !menuBtn.contains(e.target)) setMenuOpen(false);
+    if (isMenuOpen() && !e.target.closest('#mobile-menu a, #menu-toggle')) setMenuOpen(false);
   });
 
   // The menu only exists in the phone layout; rotating or resizing past it closes it.
   phoneQuery.addEventListener('change', e => {
-    if (!e.matches && isMenuOpen()) setMenuOpen(false);
+    if (!e.matches && isMenuOpen()) setMenuOpen(false, { instant: true });
   });
+  // Rotation within the phone layout moves the button; keep the circle centred on it.
+  window.addEventListener('resize', () => { if (!menu.hidden) setMenuOrigin(); });
 }
 
 // ---------- Offline / installable ----------
@@ -253,7 +305,8 @@ function init() {
 
   initMenu();
 
-  document.getElementById('year').textContent = String(new Date().getFullYear());
+  const year = String(new Date().getFullYear());
+  for (const node of document.querySelectorAll('#year, .menu-year')) node.textContent = year;
   // Header buttons stay hidden until they work.
   root.classList.add('ready');
 

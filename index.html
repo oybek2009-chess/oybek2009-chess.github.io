@@ -70,24 +70,28 @@
         </button>
         <button type="button" class="icon-btn menu-btn" id="menu-toggle"
                 aria-expanded="false" aria-controls="mobile-menu" aria-label="Menyuni ochish">
-          <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M4 7h16M4 12h16M4 17h16"/>
-          </svg>
-          <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M6 6l12 12M18 6L6 18"/>
+          <svg class="icon icon-burger" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="bar bar-top" d="M4 7h16"/>
+            <path class="bar bar-mid" d="M4 12h16"/>
+            <path class="bar bar-bot" d="M4 17h16"/>
           </svg>
         </button>
       </div>
     </div>
-    <nav class="mobile-menu" id="mobile-menu" data-i18n-label="menuNav" aria-label="Menyu" hidden>
-      <ul class="container">
-        <li><a href="#projects" data-i18n="projects">Loyihalar</a></li>
-        <li><a href="#skills" data-i18n="skills">Ko'nikmalar</a></li>
-        <li><a href="https://github.com/oybek2009-chess" target="_blank" rel="noopener">GitHub <svg class="icon icon-ext" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17L17 7M8 7h9v9"/></svg></a></li>
-        <li><a href="https://t.me/x3_stone" target="_blank" rel="noopener">Telegram <svg class="icon icon-ext" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17L17 7M8 7h9v9"/></svg></a></li>
-      </ul>
-    </nav>
   </header>
+
+  <!-- Phone menu: a full-screen overlay that grows out of the menu button (see app.js). -->
+  <nav class="mobile-menu" id="mobile-menu" data-i18n-label="menuNav" aria-label="Menyu" hidden>
+    <div class="container menu-inner">
+      <ol class="menu-list">
+        <li style="--i:0"><a class="menu-link" href="#projects"><span class="menu-index" aria-hidden="true">01</span><span class="menu-label" data-i18n="projects">Loyihalar</span></a></li>
+        <li style="--i:1"><a class="menu-link" href="#skills"><span class="menu-index" aria-hidden="true">02</span><span class="menu-label" data-i18n="skills">Ko'nikmalar</span></a></li>
+        <li style="--i:2"><a class="menu-link" href="https://github.com/oybek2009-chess" target="_blank" rel="noopener"><span class="menu-index" aria-hidden="true">03</span><span class="menu-label">GitHub</span><svg class="icon icon-ext" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17L17 7M8 7h9v9"/></svg></a></li>
+        <li style="--i:3"><a class="menu-link" href="https://t.me/x3_stone" target="_blank" rel="noopener"><span class="menu-index" aria-hidden="true">04</span><span class="menu-label">Telegram</span><svg class="icon icon-ext" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17L17 7M8 7h9v9"/></svg></a></li>
+      </ol>
+      <p class="menu-foot" style="--i:4">&copy; <span class="menu-year">2026</span> Oybek · t.me/x3_stone</p>
+    </div>
+  </nav>
 
   <main id="main" tabindex="-1">
     <section class="hero" id="top" aria-labelledby="hero-title">
