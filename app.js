@@ -272,6 +272,100 @@ function initMenu() {
   window.addEventListener('resize', () => { if (!menu.hidden) setMenuOrigin(); });
 }
 
+// ---------- Lively effects ----------
+// All of these only read layout inside requestAnimationFrame and only write CSS variables or
+// classes, so they never force extra layouts; listeners are passive.
+
+// Header turns glassier once the page has scrolled.
+function initHeaderScroll() {
+  const header = document.querySelector('.site-header');
+  let queued = false;
+  const update = () => {
+    queued = false;
+    header.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  const onScroll = () => {
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  update();
+}
+
+// Cards tilt toward a mouse cursor (max 6deg) and a spotlight follows it.
+// Only for real hover-capable fine pointers; the tilt is skipped with reduced motion.
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+const TILT_MAX_DEG = 6;
+
+function initCardTilt() {
+  if (!finePointer.matches) return;
+  const grid = document.getElementById('project-grid');
+  let card = null;
+  let rect = null; // cached while the pointer stays on one card (tilting changes its box)
+  let x = 0;
+  let y = 0;
+  let queued = false;
+
+  const reset = c => {
+    c.classList.remove('is-tilting');
+    c.style.removeProperty('--rx');
+    c.style.removeProperty('--ry');
+  };
+  const frame = () => {
+    queued = false;
+    if (!card || !card.isConnected) return;
+    rect ||= card.getBoundingClientRect();
+    const px = Math.min(Math.max((x - rect.left) / rect.width, 0), 1);
+    const py = Math.min(Math.max((y - rect.top) / rect.height, 0), 1);
+    card.style.setProperty('--sx', `${(px * 100).toFixed(1)}%`);
+    card.style.setProperty('--sy', `${(py * 100).toFixed(1)}%`);
+    if (reducedMotion.matches) return;
+    card.classList.add('is-tilting');
+    card.style.setProperty('--ry', `${((px - 0.5) * 2 * TILT_MAX_DEG).toFixed(2)}deg`);
+    card.style.setProperty('--rx', `${((0.5 - py) * 2 * TILT_MAX_DEG).toFixed(2)}deg`);
+  };
+  const onMove = e => {
+    if (e.pointerType !== 'mouse') return;
+    const next = e.target.closest('.card');
+    if (next !== card) {
+      if (card) reset(card);
+      card = next;
+      rect = null;
+    }
+    x = e.clientX;
+    y = e.clientY;
+    if (card && !queued) { queued = true; requestAnimationFrame(frame); }
+  };
+  const onLeave = () => {
+    if (card) reset(card);
+    card = null;
+  };
+  grid.addEventListener('pointermove', onMove, { passive: true });
+  grid.addEventListener('pointerleave', onLeave, { passive: true });
+  const forgetRect = () => { rect = null; };
+  window.addEventListener('scroll', forgetRect, { passive: true });
+}
+
+// Section heads, cards and the skills list fade and slide up as they come into view.
+// The hidden start (.reveal) is only added here, so without JS or with reduced motion
+// everything is simply visible.
+function initReveal() {
+  if (!('IntersectionObserver' in window) || reducedMotion.matches) return;
+  const io = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-in');
+      io.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -6% 0px' });
+  let cardIndex = 0;
+  for (const node of document.querySelectorAll('.section-head, .card, .skills')) {
+    // Cards in the same row come in one after another.
+    if (node.classList.contains('card')) node.style.setProperty('--reveal-delay', `${(cardIndex++ % 3) * 90}ms`);
+    node.classList.add('reveal');
+    io.observe(node);
+  }
+}
+
 // ---------- Offline / installable ----------
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
@@ -323,6 +417,10 @@ function init() {
   const year = String(new Date().getFullYear());
   for (const node of document.querySelectorAll('#year, .menu-year')) node.textContent = year;
   // Header buttons stay hidden until they work.
+  initHeaderScroll();
+  initCardTilt();
+  initReveal();
+
   root.classList.add('ready');
 
   registerServiceWorker();
