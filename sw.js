@@ -1,12 +1,17 @@
-// Offline support for the portfolio. Bump VERSION when this list changes or a screenshot or
-// icon is replaced (those are served cache-first, so the old copy would stay otherwise).
-const VERSION = 'v1';
+// Offline support for the portfolio. Bump VERSION when this list or the logic below changes.
+const VERSION = 'v2';
 const PREFIX = 'oybek-portfolio-';
 const CACHE = PREFIX + VERSION;
+// On a slow connection, fall back to the cached copy after this long.
+const NETWORK_TIMEOUT_MS = 3000;
+// After a timeout, the network is known to be slow: for a short while, answer from the cache
+// straight away instead of waiting 3s again for each file (page, then CSS/JS, then data.js).
+const SLOW_WINDOW_MS = 15000;
+let slowUntil = 0;
 
 // The app shell. Keep this a single array literal: tests/data.test.mjs reads it.
 const PRECACHE = [
-  './',
+  'index.html',
   'styles.css',
   'app.js',
   'data.js',
@@ -27,8 +32,10 @@ const PRECACHE = [
 
 // Absolute paths of this site's own files. The other project sites live under the same
 // origin (e.g. /shaxmat/), so everything else is left alone.
-const OWN = new Set(PRECACHE.map(p => new URL(p, self.registration.scope).pathname));
-OWN.add(new URL('index.html', self.registration.scope).pathname);
+const SCOPE = new URL(self.registration.scope).pathname;
+const OWN = new Set([SCOPE, ...PRECACHE.map(p => new URL(p, self.registration.scope).pathname)]);
+// '/', '/index.html' and '/?utm=…' are all the one page, stored under this key.
+const PAGE_KEY = 'index.html';
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -59,34 +66,54 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate' || /\.(html|js|css|webmanifest)$/.test(url.pathname)) {
     event.respondWith(networkFirst(event));
   } else if (/\.(webp|png)$/.test(url.pathname)) {
-    event.respondWith(cacheFirst(event));
+    event.respondWith(staleWhileRevalidate(event));
   }
 });
 
-// Fresh when online (new deploys show at once), cached copy when offline.
-async function networkFirst(event) {
-  const { request } = event;
-  // Every page navigation (/, /index.html, /?utm=…) is the one page, stored as './'.
-  const key = request.mode === 'navigate' ? './' : request;
-  const cache = await caches.open(CACHE);
-  try {
-    const response = await fetch(request);
-    if (response.ok) event.waitUntil(cache.put(key, response.clone()));
-    return response;
-  } catch (err) {
-    const cached = await cache.match(key, { ignoreSearch: true });
-    if (cached) return cached;
-    throw err;
-  }
+function cacheKey(request) {
+  const path = new URL(request.url).pathname;
+  return request.mode === 'navigate' || path === SCOPE || path.endsWith('/index.html') ? PAGE_KEY : request;
 }
 
-// Screenshots and icons rarely change; serve them from the cache when we have them.
-async function cacheFirst(event) {
+// Fresh when online (new deploys show at once); the cached copy when offline or when the
+// network takes longer than NETWORK_TIMEOUT_MS. A late response still refreshes the cache.
+async function networkFirst(event) {
+  const { request } = event;
+  const key = cacheKey(request);
+  const cache = await caches.open(CACHE);
+
+  const network = fetch(request).then(response => {
+    if (response.ok) event.waitUntil(cache.put(key, response.clone()));
+    return response;
+  });
+  event.waitUntil(network.catch(() => {})); // let a slow response finish updating the cache
+
+  const wait = Date.now() < slowUntil ? 0 : NETWORK_TIMEOUT_MS;
+  const timeout = new Promise(resolve => setTimeout(resolve, wait));
+  try {
+    const response = await Promise.race([network, timeout]);
+    if (response) return response;
+    slowUntil = Date.now() + SLOW_WINDOW_MS;
+  } catch { /* offline: use the cache */ }
+
+  const cached = await cache.match(key, { ignoreSearch: true });
+  // Nothing cached yet: keep waiting for the network (or its error).
+  return cached || network;
+}
+
+// Screenshots and icons: answer from the cache at once and refresh it in the background,
+// so a replaced screenshot shows on the next visit without a VERSION bump.
+async function staleWhileRevalidate(event) {
   const { request } = event;
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request, { ignoreSearch: true });
-  if (cached) return cached;
-  const response = await fetch(request);
-  if (response.ok) event.waitUntil(cache.put(request, response.clone()));
-  return response;
+  const network = fetch(request).then(response => {
+    if (response.ok) event.waitUntil(cache.put(request, response.clone()));
+    return response;
+  });
+  if (cached) {
+    event.waitUntil(network.catch(() => {}));
+    return cached;
+  }
+  return network;
 }

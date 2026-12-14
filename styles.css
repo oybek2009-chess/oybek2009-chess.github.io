@@ -256,7 +256,11 @@ main:focus { outline: none; }
 .menu-btn[aria-expanded="true"] .bar-bot { transform: rotate(-45deg) translateY(-5px); }
 
 /* While the overlay is up, the header floats over it with only the close button showing. */
-html.menu-open { overflow: hidden; }
+/* Lock page scroll only where body can use overflow-x: clip. With the hidden fallback, locking
+   <html> would make body the scroller and push the sticky header (and the close button) away. */
+@supports (overflow: clip) {
+  html.menu-open { overflow: hidden; }
+}
 html.menu-visible .site-header {
   z-index: 70;
   border-bottom-color: transparent;
@@ -269,8 +273,9 @@ html.menu-open .header-actions > :not(.menu-btn) {
   visibility: hidden;
   opacity: 0;
 }
-.brand,
-.header-actions > * { transition: opacity 0.2s ease, visibility 0.2s; }
+.brand { transition: opacity 0.2s ease, visibility 0.2s; }
+/* Lists the .icon-btn hover transitions too, so they are not lost. */
+.header-actions > * { transition: opacity 0.2s ease, visibility 0.2s, border-color 0.15s, background-color 0.15s; }
 html.menu-open .menu-btn { border-color: transparent; background: transparent; }
 
 .mobile-menu {

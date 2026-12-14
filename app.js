@@ -167,6 +167,8 @@ const menu = document.getElementById('mobile-menu');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const CLOSE_FALLBACK_MS = 700; // a bit longer than the 450ms transition
 let finishClose = null; // pending end-of-close step, if a close is animating
+// Everything the overlay covers; inert while it is open so screen readers cannot wander behind it.
+const behindMenu = () => document.querySelectorAll('main, .site-footer, .skip-link');
 
 function isMenuOpen() {
   return menuBtn.getAttribute('aria-expanded') === 'true';
@@ -198,6 +200,8 @@ export function setMenuOpen(open, { instant = false } = {}) {
   menuBtn.setAttribute('aria-expanded', String(open));
   updateMenuLabel();
   root.classList.toggle('menu-open', open); // locks page scroll
+  // Every close path (button, Escape, link, outside tap, resize, reduced motion) passes here.
+  for (const node of behindMenu()) node.inert = open;
 
   if (open) {
     finishClose = null; // reopened mid-close: keep it visible
@@ -225,7 +229,18 @@ function initMenu() {
 
   // Any link in the menu navigates somewhere, so the menu is done.
   menu.addEventListener('click', e => {
-    if (e.target.closest('a')) setMenuOpen(false);
+    const link = e.target.closest('a');
+    if (!link) return;
+    setMenuOpen(false);
+    // In-page link: the focused link is about to disappear, so put focus on the section heading.
+    // Wait a frame: the browser's own jump to the anchor runs after this handler and resets focus.
+    // preventScroll keeps that jump as the only scroll.
+    const hash = link.getAttribute('href');
+    if (hash.startsWith('#')) {
+      const section = document.getElementById(hash.slice(1));
+      const heading = section && (section.querySelector('h2[tabindex]') || section);
+      if (heading) requestAnimationFrame(() => heading.focus({ preventScroll: true }));
+    }
   });
 
   document.addEventListener('keydown', e => {
