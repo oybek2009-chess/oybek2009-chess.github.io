@@ -415,6 +415,37 @@ function initReveal() {
   }
 }
 
+// ---------- Stats row ----------
+// Project and skill counts come from data.js, so the row stays true as the lists grow.
+// Numbers count up from 0 the first time the row comes into view.
+function initStats() {
+  const counts = { projects: projects.length, skills: skills.length };
+  const nodes = [...document.querySelectorAll('[data-count]')];
+  for (const node of nodes) {
+    if (counts[node.dataset.count] !== undefined) node.textContent = String(counts[node.dataset.count]);
+  }
+  const row = document.querySelector('.stats');
+  if (!row || !(IntersectionObserver in window) || reducedMotion.matches) return;
+  const run = () => {
+    const start = performance.now();
+    const duration = 1400;
+    const targets = nodes.map(node => +node.textContent);
+    const step = now => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      nodes.forEach((node, i) => { node.textContent = String(Math.round(targets[i] * eased)); });
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    run();
+  }, { threshold: 0.4 });
+  io.observe(row);
+}
+
 // ---------- Offline / installable ----------
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
@@ -469,6 +500,7 @@ function init() {
   initHeaderScroll();
   initCardTilt();
   initCollageParallax();
+  initStats();
   initReveal();
 
   root.classList.add('ready');
