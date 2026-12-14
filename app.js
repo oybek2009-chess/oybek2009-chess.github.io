@@ -349,6 +349,51 @@ function initCardTilt() {
   window.addEventListener('scroll', forgetRect, { passive: true });
 }
 
+// Desktop hero collage: the frames drift with the mouse at different depths (CSS turns
+// --px/--py in -1..1 into a translate per layer). Fine pointers only, never with reduced motion,
+// and only while the collage is shown (it is display: none below 900px).
+const collageQuery = window.matchMedia('(min-width: 900px)');
+
+function initCollageParallax() {
+  const hero = document.querySelector('.hero');
+  const collage = document.querySelector('.hero-collage');
+  if (!hero || !collage) return;
+  let rect = null;
+  let x = 0;
+  let y = 0;
+  let queued = false;
+  let inside = false; // a frame queued just before pointerleave must not undo the reset
+  const active = () => finePointer.matches && collageQuery.matches && !reducedMotion.matches;
+
+  const frame = () => {
+    queued = false;
+    if (!inside) return;
+    rect ||= hero.getBoundingClientRect();
+    const px = ((x - rect.left) / rect.width) * 2 - 1;
+    const py = ((y - rect.top) / rect.height) * 2 - 1;
+    collage.style.setProperty('--px', Math.min(Math.max(px, -1), 1).toFixed(3));
+    collage.style.setProperty('--py', Math.min(Math.max(py, -1), 1).toFixed(3));
+  };
+  const onMove = e => {
+    if (e.pointerType !== 'mouse' || !active()) return;
+    inside = true;
+    x = e.clientX;
+    y = e.clientY;
+    if (!queued) { queued = true; requestAnimationFrame(frame); }
+  };
+  const onLeave = () => {
+    inside = false;
+    collage.style.removeProperty('--px');
+    collage.style.removeProperty('--py');
+  };
+  const forgetRect = () => { rect = null; };
+  hero.addEventListener('pointermove', onMove, { passive: true });
+  hero.addEventListener('pointerleave', onLeave, { passive: true });
+  window.addEventListener('scroll', forgetRect, { passive: true });
+  window.addEventListener('resize', forgetRect, { passive: true });
+  reducedMotion.addEventListener('change', onLeave);
+}
+
 // Section heads, cards and the skills list fade and slide up as they come into view.
 // The hidden start (.reveal) is only added here, so without JS or with reduced motion
 // everything is simply visible.
@@ -423,6 +468,7 @@ function init() {
   // Header buttons stay hidden until they work.
   initHeaderScroll();
   initCardTilt();
+  initCollageParallax();
   initReveal();
 
   root.classList.add('ready');
