@@ -1,4 +1,5 @@
 const GH = 'https://github.com/oybek2009-chess/';
+const GAME = { uz: "O'yin", en: 'Game' };
 const PAGES = 'https://oybek2009-chess.github.io/';
 
 export const projects = [
@@ -27,7 +28,7 @@ export const projects = [
     id: 'aktyorni-top',
     title: { uz: 'Aktyorni top!', en: 'Guess the Actor!' },
     desc: { uz: "Rasmga qarab aktyorni topish viktorinasi: Hollywood, o'zbek va xalqaro.", en: 'Guess the actor from a photo: Hollywood, Uzbek and international.' },
-    tags: ['JavaScript', "O'yin"],
+    tags: ['JavaScript', GAME],
     repo: GH + 'aktyorni-top', live: PAGES + 'aktyorni-top/', img: 'img/aktyorni-top.webp',
   },
   {
@@ -48,7 +49,7 @@ export const projects = [
     id: '100-oyin',
     title: { uz: "100 ta o'yin", en: '100 Games' },
     desc: { uz: "Brauzerda o'ynaladigan 100 ta har xil o'yin.", en: '100 different games that run in the browser.' },
-    tags: ['JavaScript', "O'yin"],
+    tags: ['JavaScript', GAME],
     repo: GH + '100-oyin',
   },
   {
@@ -60,7 +61,7 @@ export const projects = [
   },
 ];
 
-export const skills = ['JavaScript', 'HTML & CSS', 'PWA', 'TypeScript', 'Next.js', 'NestJS', 'PostgreSQL', 'Telegram botlar', 'Cloudflare Workers', 'Git & GitHub'];
+export const skills = ['JavaScript', 'HTML & CSS', 'PWA', 'TypeScript', 'Next.js', 'NestJS', 'PostgreSQL', { uz: 'Telegram botlar', en: 'Telegram bots' }, 'Cloudflare Workers', 'Git & GitHub'];
 
 export const i18n = {
   uz: {
@@ -73,9 +74,9 @@ export const i18n = {
     open: 'Ochish',
     code: 'Kod',
     footer: "Sayt oddiy HTML, CSS va JavaScript'da yozilgan.",
-    themeLabel: "Mavzuni almashtirish",
-    noscript: "Loyihalarni ko'rish uchun JavaScript'ni yoqing.",
-    langLabel: 'Switch to English',
+    themeToDark: "Qorong'i mavzuga o'tish",
+    themeToLight: "Yorug' mavzuga o'tish",
+    langLabel: 'EN: Switch to English',
     skip: "Asosiy qismga o'tish",
     newTab: 'yangi oynada ochiladi',
     skillsSub: 'Ishlatadigan texnologiyalarim.',
@@ -91,9 +92,9 @@ export const i18n = {
     open: 'Open',
     code: 'Code',
     footer: 'Built with plain HTML, CSS and JavaScript.',
-    themeLabel: 'Toggle theme',
-    noscript: 'Enable JavaScript to see the projects.',
-    langLabel: "O'zbek tiliga o'tish",
+    themeToDark: 'Switch to dark theme',
+    themeToLight: 'Switch to light theme',
+    langLabel: "UZ: O'zbek tiliga o'tish",
     skip: 'Skip to content',
     newTab: 'opens in a new tab',
     skillsSub: 'Tools I work with.',

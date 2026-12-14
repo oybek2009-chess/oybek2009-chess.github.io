@@ -28,6 +28,11 @@ function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+// Tags and skills are plain tech names or {uz, en} pairs.
+function label(l, lang) {
+  return typeof l === 'string' ? l : l[lang];
+}
+
 // Stable hue per project so its placeholder colour never changes between visits.
 function hueFor(id) {
   let h = 0;
@@ -67,6 +72,8 @@ function projectCard(p, t, lang) {
     img.addEventListener('load', () => media.classList.add('has-img'));
     img.addEventListener('error', () => { missingImages.add(p.img); img.remove(); });
     img.src = p.img;
+    // Already cached (e.g. on a language switch): show it at once, without the fade-in.
+    if (img.complete && img.naturalWidth) media.classList.add('has-img');
     media.append(img);
   }
 
@@ -76,7 +83,7 @@ function projectCard(p, t, lang) {
   }
   actions.append(linkButton(p.repo, t.code, `${t.code}: ${title} (${t.newTab})`, 'btn-ghost'));
 
-  const tags = el('ul', { class: 'tags' }, p.tags.map(tag => el('li', { text: tag })));
+  const tags = el('ul', { class: 'tags' }, p.tags.map(tag => el('li', { text: label(tag, lang) })));
 
   return el('article', { class: 'card' }, [
     media,
@@ -103,9 +110,9 @@ export function renderProjects(lang) {
   }
 }
 
-export function renderSkills() {
+export function renderSkills(lang) {
   const list = document.getElementById('skill-list');
-  list.replaceChildren(...skills.map(s => el('li', { text: s })));
+  list.replaceChildren(...skills.map(s => el('li', { text: label(s, lang) })));
 }
 
 export function applyLang(lang) {
@@ -124,19 +131,34 @@ export function applyLang(lang) {
       node.title = value;
     }
   }
-  // The button shows the language you would switch to.
-  document.getElementById('lang-toggle').textContent = lang === 'uz' ? 'EN' : 'UZ';
+  // The button shows the language you would switch to, and is spoken in that language.
+  const langBtn = document.getElementById('lang-toggle');
+  const target = lang === 'uz' ? 'en' : 'uz';
+  langBtn.textContent = target.toUpperCase();
+  langBtn.lang = target;
+  updateThemeLabel();
   renderProjects(lang);
+  renderSkills(lang);
+  root.classList.remove('i18n-pending');
+}
+
+// The theme button says what pressing it will do.
+function updateThemeLabel() {
+  const t = i18n[currentLang];
+  const value = root.dataset.theme === 'dark' ? t.themeToLight : t.themeToDark;
+  const btn = document.getElementById('theme-toggle');
+  btn.setAttribute('aria-label', value);
+  btn.title = value;
 }
 
 export function applyTheme(theme) {
   root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+  updateThemeLabel();
 }
 
 function init() {
   const storedLang = read('lang');
   applyLang(LANGS.includes(storedLang) ? storedLang : DEFAULT_LANG);
-  renderSkills();
 
   const storedTheme = read('theme');
   applyTheme(storedTheme === 'dark' || storedTheme === 'light'
@@ -161,6 +183,8 @@ function init() {
   });
 
   document.getElementById('year').textContent = String(new Date().getFullYear());
+  // Header buttons stay hidden until they work.
+  root.classList.add('ready');
 }
 
 init();
