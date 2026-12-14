@@ -75,6 +75,11 @@ export const i18n = {
     footer: "Sayt oddiy HTML, CSS va JavaScript'da yozilgan.",
     themeLabel: "Mavzuni almashtirish",
     noscript: "Loyihalarni ko'rish uchun JavaScript'ni yoqing.",
+    langLabel: 'Switch to English',
+    skip: "Asosiy qismga o'tish",
+    newTab: 'yangi oynada ochiladi',
+    skillsSub: 'Ishlatadigan texnologiyalarim.',
+    loadError: "Loyihalarni ko'rsatib bo'lmadi. Barcha kodlar GitHub'da.",
   },
   en: {
     tagline: 'I build educational apps and games in Uzbek.',
@@ -88,5 +93,10 @@ export const i18n = {
     footer: 'Built with plain HTML, CSS and JavaScript.',
     themeLabel: 'Toggle theme',
     noscript: 'Enable JavaScript to see the projects.',
+    langLabel: "O'zbek tiliga o'tish",
+    skip: 'Skip to content',
+    newTab: 'opens in a new tab',
+    skillsSub: 'Tools I work with.',
+    loadError: 'Could not show the projects. All the code is on GitHub.',
   },
 };

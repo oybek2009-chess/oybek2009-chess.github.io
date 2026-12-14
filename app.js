@@ -1,0 +1,166 @@
+import { projects, skills, i18n } from './data.js';
+
+const LANGS = Object.keys(i18n);
+const DEFAULT_LANG = 'uz';
+const root = document.documentElement;
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+let currentLang = DEFAULT_LANG;
+// Screenshots that failed once are not requested again on re-render (e.g. language switch).
+const missingImages = new Set();
+
+function store(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* storage unavailable */ }
+}
+
+function read(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else node.setAttribute(k, v);
+  }
+  for (const child of children) node.append(child);
+  return node;
+}
+
+// Stable hue per project so its placeholder colour never changes between visits.
+function hueFor(id) {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.codePointAt(0)) % 360;
+  return h;
+}
+
+function initials(title) {
+  const words = title.replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean);
+  if (/^\d+$/.test(words[0])) return words[0];
+  if (words.length === 1) return words[0][0].toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+function linkButton(href, label, ariaLabel, variant) {
+  return el('a', {
+    class: `btn btn-sm ${variant}`,
+    href,
+    target: '_blank',
+    rel: 'noopener',
+    'aria-label': ariaLabel,
+    text: label,
+  });
+}
+
+function projectCard(p, t, lang) {
+  const title = p.title[lang];
+  const hue = hueFor(p.id);
+
+  const placeholder = el('div', { class: 'card-placeholder', 'aria-hidden': 'true' }, [
+    el('span', { text: initials(title) }),
+  ]);
+  const media = el('div', { class: 'card-media', style: `--h:${hue}` }, [placeholder]);
+
+  if (p.img && !missingImages.has(p.img)) {
+    const img = el('img', { alt: '', loading: 'lazy', decoding: 'async', width: '640', height: '400' });
+    img.addEventListener('load', () => media.classList.add('has-img'));
+    img.addEventListener('error', () => { missingImages.add(p.img); img.remove(); });
+    img.src = p.img;
+    media.append(img);
+  }
+
+  const actions = el('div', { class: 'card-actions' });
+  if (p.live) {
+    actions.append(linkButton(p.live, t.open, `${t.open}: ${title} (${t.newTab})`, 'btn-primary'));
+  }
+  actions.append(linkButton(p.repo, t.code, `${t.code}: ${title} (${t.newTab})`, 'btn-ghost'));
+
+  const tags = el('ul', { class: 'tags' }, p.tags.map(tag => el('li', { text: tag })));
+
+  return el('article', { class: 'card' }, [
+    media,
+    el('div', { class: 'card-body' }, [
+      el('h3', { class: 'card-title', text: title }),
+      el('p', { class: 'card-desc', text: p.desc[lang] }),
+      tags,
+      actions,
+    ]),
+  ]);
+}
+
+export function renderProjects(lang) {
+  const grid = document.getElementById('project-grid');
+  const t = i18n[lang];
+  try {
+    grid.replaceChildren(...projects.map(p => projectCard(p, t, lang)));
+  } catch (err) {
+    console.error(err);
+    grid.replaceChildren(el('p', { class: 'fallback' }, [
+      `${t.loadError} `,
+      el('a', { href: 'https://github.com/oybek2009-chess?tab=repositories', text: 'github.com/oybek2009-chess' }),
+    ]));
+  }
+}
+
+export function renderSkills() {
+  const list = document.getElementById('skill-list');
+  list.replaceChildren(...skills.map(s => el('li', { text: s })));
+}
+
+export function applyLang(lang) {
+  if (!LANGS.includes(lang)) lang = DEFAULT_LANG;
+  currentLang = lang;
+  const t = i18n[lang];
+  root.lang = lang;
+  for (const node of document.querySelectorAll('[data-i18n]')) {
+    const value = t[node.dataset.i18n];
+    if (value !== undefined) node.textContent = value;
+  }
+  for (const node of document.querySelectorAll('[data-i18n-aria]')) {
+    const value = t[node.dataset.i18nAria];
+    if (value !== undefined) {
+      node.setAttribute('aria-label', value);
+      node.title = value;
+    }
+  }
+  // The button shows the language you would switch to.
+  document.getElementById('lang-toggle').textContent = lang === 'uz' ? 'EN' : 'UZ';
+  renderProjects(lang);
+}
+
+export function applyTheme(theme) {
+  root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+}
+
+function init() {
+  const storedLang = read('lang');
+  applyLang(LANGS.includes(storedLang) ? storedLang : DEFAULT_LANG);
+  renderSkills();
+
+  const storedTheme = read('theme');
+  applyTheme(storedTheme === 'dark' || storedTheme === 'light'
+    ? storedTheme
+    : (darkQuery.matches ? 'dark' : 'light'));
+
+  // Follow the OS theme until the visitor picks one explicitly.
+  darkQuery.addEventListener('change', e => {
+    if (!read('theme')) applyTheme(e.matches ? 'dark' : 'light');
+  });
+
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    store('theme', next);
+  });
+
+  document.getElementById('lang-toggle').addEventListener('click', () => {
+    const next = currentLang === 'uz' ? 'en' : 'uz';
+    applyLang(next);
+    store('lang', next);
+  });
+
+  document.getElementById('year').textContent = String(new Date().getFullYear());
+}
+
+init();
