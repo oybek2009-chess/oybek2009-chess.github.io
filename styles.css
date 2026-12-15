@@ -1,47 +1,50 @@
 /* ---------- Theme tokens ---------- */
+/* Two layers. Palette blocks (bottom) set the base colours for each palette x theme: surfaces,
+   text, accent, focus ring, a brand trio (c1-c3), gradient-text stops (t1-t3), button stops and the
+   CTA label. The theme blocks here derive everything else from those (glass, aurora, glow,
+   gradients, hairlines), so a palette only lists its real colours. tests/data.test.mjs checks the
+   contrast of every palette block. */
 :root {
-  --bg: #f6f7fb;
-  --bg-glow: rgba(67, 97, 238, 0.12);
-  --surface: #ffffff;
-  --surface-2: #eef1f8;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: #dde2ec;
-  --accent: #3451d1;
-  --accent-hover: #2840b0;
-  --on-accent: #ffffff;
-  --accent-soft: rgba(52, 81, 209, 0.1);
-  --header-bg: rgba(246, 247, 251, 0.55);
+  --bg-glow: color-mix(in srgb, var(--c1) 12%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --header-bg: color-mix(in srgb, var(--bg) 55%, transparent);
+  --header-bg-scrolled: color-mix(in srgb, var(--bg) 84%, transparent);
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --shadow-hover: 0 12px 32px -8px rgba(15, 23, 42, 0.18), 0 4px 10px rgba(15, 23, 42, 0.06);
-  --focus: #3451d1;
-  /* Lively/modern layer: aurora blobs, glass surfaces, gradients. */
-  --header-bg-scrolled: rgba(246, 247, 251, 0.84);
-  --glass: rgba(255, 255, 255, 0.62);
-  --glass-strong: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(15, 23, 42, 0.08);
+  --shadow-hover: 0 12px 32px -8px color-mix(in srgb, var(--text) 18%, transparent), 0 4px 10px rgba(15, 23, 42, 0.06);
+  --glass: color-mix(in srgb, var(--surface) 62%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 85%, transparent);
+  --glass-border: color-mix(in srgb, var(--text) 8%, transparent);
   --glass-highlight: rgba(255, 255, 255, 0.95);
-  --blob-a: rgba(67, 97, 238, 0.26);
-  --blob-b: rgba(139, 92, 246, 0.22);
-  --blob-c: rgba(34, 211, 238, 0.16);
-  --blob-d: rgba(236, 72, 153, 0.12);
-  --grad-text: linear-gradient(100deg, #3451d1 0%, #7c3aed 35%, #a21caf 60%, #3451d1 100%);
-  --grad-accent: linear-gradient(135deg, #4361ee, #7c3aed 60%, #db2777);
-  --grad-btn: linear-gradient(135deg, #3f5be8, #7c3aed);
-  --spot: rgba(99, 102, 241, 0.12);
-  --glow: rgba(124, 58, 237, 0.45);
-  --pglow-a: rgba(99, 102, 241, 0.1);
-  --pglow-b: rgba(168, 85, 247, 0.05);
-  /* Detail layer: grain, hero dot grid, hairlines, selection, scrollbar, link underline. */
+  --blob-a: color-mix(in srgb, var(--c1) 26%, transparent);
+  --blob-b: color-mix(in srgb, var(--c2) 22%, transparent);
+  --blob-c: color-mix(in srgb, var(--c3) 16%, transparent);
+  --blob-d: color-mix(in srgb, var(--c2) 12%, transparent);
+  --grad-text: linear-gradient(100deg, var(--t1) 0%, var(--t2) 35%, var(--t3) 60%, var(--t1) 100%);
+  --grad-accent: linear-gradient(135deg, var(--c1), var(--c2) 60%, var(--c3));
+  --grad-btn: linear-gradient(135deg, var(--btn-a), var(--btn-b));
+  --spot: color-mix(in srgb, var(--c1) 12%, transparent);
+  --glow: color-mix(in srgb, var(--btn-b) 45%, transparent);
+  --pglow-a: color-mix(in srgb, var(--c1) 10%, transparent);
+  --pglow-b: color-mix(in srgb, var(--c2) 5%, transparent);
   --grain-opacity: 0.06;
-  --dot: rgba(15, 23, 42, 0.14);
-  --divider: rgba(52, 81, 209, 0.22);
-  --divider-glint: rgba(124, 58, 237, 0.55);
-  --selection-bg: rgba(124, 58, 237, 0.2);
-  --selection-text: #1e1b4b;
-  --sb-thumb: rgba(71, 85, 105, 0.38);
-  --sb-thumb-hover: rgba(52, 81, 209, 0.7);
-  --link-rest: rgba(52, 81, 209, 0.35);
+  --dot: color-mix(in srgb, var(--text) 14%, transparent);
+  --divider: color-mix(in srgb, var(--accent) 22%, transparent);
+  --divider-glint: color-mix(in srgb, var(--c2) 55%, transparent);
+  --selection-bg: color-mix(in srgb, var(--c1) 22%, transparent);
+  --selection-text: var(--text);
+  --sb-thumb: color-mix(in srgb, var(--muted) 38%, transparent);
+  --sb-thumb-hover: color-mix(in srgb, var(--accent) 70%, transparent);
+  --link-rest: color-mix(in srgb, var(--accent) 35%, transparent);
+  --ring: var(--c1), var(--c2), var(--c3), var(--c2), var(--c1);
+  --on-btn: #ffffff; /* text on --grad-btn and the CTA panel (all button stops are checked against white) */
+  --cta-bg: linear-gradient(125deg, var(--btn-a) 0%, color-mix(in srgb, var(--btn-a) 50%, var(--btn-b)) 55%, var(--btn-b) 100%);
+  /* Spots only move the hue between the button stops (never lighter), so white text keeps AA. */
+  --cta-spot-a: color-mix(in srgb, var(--btn-b) 75%, transparent);
+  --cta-spot-b: color-mix(in srgb, var(--btn-a) 75%, transparent);
+  --cta-shadow: color-mix(in srgb, var(--btn-b) 70%, transparent);
+  --cta-btn-bg: #ffffff;
+  --cta-btn-hover: color-mix(in srgb, var(--cta-text) 8%, #ffffff);
+  --cta-btn-edge: color-mix(in srgb, var(--cta-text) 12%, transparent);
 
   --radius: 20px;
   --radius-sm: 10px;
@@ -51,8 +54,98 @@
 }
 
 :root[data-theme="dark"] {
+  --bg-glow: color-mix(in srgb, var(--c1) 14%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --header-bg: color-mix(in srgb, var(--bg) 50%, transparent);
+  --header-bg-scrolled: color-mix(in srgb, var(--bg) 80%, transparent);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 14px 36px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  --glass: color-mix(in srgb, var(--surface) 55%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 82%, transparent);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.12);
+  --blob-a: color-mix(in srgb, var(--c1) 36%, transparent);
+  --blob-b: color-mix(in srgb, var(--c2) 30%, transparent);
+  --blob-c: color-mix(in srgb, var(--c3) 14%, transparent);
+  --blob-d: color-mix(in srgb, var(--c2) 14%, transparent);
+  --spot: color-mix(in srgb, var(--c1) 14%, transparent);
+  --glow: color-mix(in srgb, var(--btn-b) 55%, transparent);
+  --pglow-a: color-mix(in srgb, var(--c1) 20%, transparent);
+  --pglow-b: color-mix(in srgb, var(--c2) 10%, transparent);
+  --grain-opacity: 0.07;
+  --dot: color-mix(in srgb, var(--text) 11%, transparent);
+  --divider: color-mix(in srgb, var(--accent) 20%, transparent);
+  --divider-glint: color-mix(in srgb, var(--c2) 60%, transparent);
+  --selection-bg: color-mix(in srgb, var(--c2) 40%, transparent);
+  --selection-text: #ffffff;
+  --sb-thumb: color-mix(in srgb, var(--muted) 30%, transparent);
+  --sb-thumb-hover: color-mix(in srgb, var(--accent) 65%, transparent);
+  --link-rest: color-mix(in srgb, var(--accent) 40%, transparent);
+  color-scheme: dark;
+}
+
+/* No JS at all: still follow the OS preference. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg-glow: color-mix(in srgb, var(--c1) 14%, transparent);
+    --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+    --header-bg: color-mix(in srgb, var(--bg) 50%, transparent);
+    --header-bg-scrolled: color-mix(in srgb, var(--bg) 80%, transparent);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-hover: 0 14px 36px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+    --glass: color-mix(in srgb, var(--surface) 55%, transparent);
+    --glass-strong: color-mix(in srgb, var(--surface) 82%, transparent);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.12);
+    --blob-a: color-mix(in srgb, var(--c1) 36%, transparent);
+    --blob-b: color-mix(in srgb, var(--c2) 30%, transparent);
+    --blob-c: color-mix(in srgb, var(--c3) 14%, transparent);
+    --blob-d: color-mix(in srgb, var(--c2) 14%, transparent);
+    --spot: color-mix(in srgb, var(--c1) 14%, transparent);
+    --glow: color-mix(in srgb, var(--btn-b) 55%, transparent);
+    --pglow-a: color-mix(in srgb, var(--c1) 20%, transparent);
+    --pglow-b: color-mix(in srgb, var(--c2) 10%, transparent);
+    --grain-opacity: 0.07;
+    --dot: color-mix(in srgb, var(--text) 11%, transparent);
+    --divider: color-mix(in srgb, var(--accent) 20%, transparent);
+    --divider-glint: color-mix(in srgb, var(--c2) 60%, transparent);
+    --selection-bg: color-mix(in srgb, var(--c2) 40%, transparent);
+    --selection-text: #ffffff;
+    --sb-thumb: color-mix(in srgb, var(--muted) 30%, transparent);
+    --sb-thumb-hover: color-mix(in srgb, var(--accent) 65%, transparent);
+    --link-rest: color-mix(in srgb, var(--accent) 40%, transparent);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Palettes ---------- */
+/* Picked in the header (app.js, stored); with no choice the light theme uses shaftoli and the
+   dark theme okean (the head script sets data-palette before first paint). Without JS the same
+   defaults apply through :not([data-palette]). */
+:root[data-palette="binafsha"][data-theme="light"] {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #dde2ec;
+  --accent: #3451d1;
+  --accent-hover: #2840b0;
+  --on-accent: #ffffff;
+  --focus: #3451d1;
+  --c1: #4361ee;
+  --c2: #7c3aed;
+  --c3: #db2777;
+  --t1: #3451d1;
+  --t2: #7c3aed;
+  --t3: #a21caf;
+  --btn-a: #3f5be8;
+  --btn-b: #7c3aed;
+  --cta-text: #4c2bd1;
+  --heart: #db2777;
+}
+:root[data-palette="binafsha"][data-theme="dark"] {
   --bg: #0b0f19;
-  --bg-glow: rgba(124, 147, 255, 0.14);
   --surface: #131a2a;
   --surface-2: #1b2336;
   --text: #e8ebf2;
@@ -61,79 +154,172 @@
   --accent: #8ca0ff;
   --accent-hover: #a9b8ff;
   --on-accent: #0b0f19;
-  --accent-soft: rgba(140, 160, 255, 0.14);
-  --header-bg: rgba(11, 15, 25, 0.5);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --header-bg-scrolled: rgba(11, 15, 25, 0.8);
-  --glass: rgba(19, 26, 42, 0.55);
-  --glass-strong: rgba(19, 26, 42, 0.82);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-highlight: rgba(255, 255, 255, 0.12);
-  --blob-a: rgba(67, 97, 238, 0.36);
-  --blob-b: rgba(139, 92, 246, 0.3);
-  --blob-c: rgba(34, 211, 238, 0.14);
-  --blob-d: rgba(236, 72, 153, 0.14);
-  --grad-text: linear-gradient(100deg, #8ca0ff 0%, #b794f6 35%, #f472b6 60%, #8ca0ff 100%);
-  --spot: rgba(140, 160, 255, 0.14);
-  --glow: rgba(139, 92, 246, 0.55);
-  --pglow-a: rgba(124, 140, 255, 0.2);
-  --pglow-b: rgba(168, 85, 247, 0.1);
-  --grain-opacity: 0.07;
-  --dot: rgba(200, 210, 255, 0.11);
-  --divider: rgba(140, 160, 255, 0.2);
-  --divider-glint: rgba(183, 148, 246, 0.6);
-  --selection-bg: rgba(167, 139, 250, 0.4);
-  --selection-text: #ffffff;
-  --sb-thumb: rgba(163, 173, 191, 0.3);
-  --sb-thumb-hover: rgba(140, 160, 255, 0.65);
-  --link-rest: rgba(140, 160, 255, 0.4);
-  --shadow-hover: 0 14px 36px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(140, 160, 255, 0.18);
   --focus: #a9b8ff;
-  color-scheme: dark;
+  --c1: #4361ee;
+  --c2: #8b5cf6;
+  --c3: #ec4899;
+  --t1: #8ca0ff;
+  --t2: #b794f6;
+  --t3: #f472b6;
+  --btn-a: #3f5be8;
+  --btn-b: #7c3aed;
+  --cta-text: #4c2bd1;
+  --heart: #f472b6;
 }
-
-/* No JS at all: still follow the OS preference. */
+:root[data-palette="zumrad"][data-theme="light"] {
+  --bg: #f6faf7;
+  --surface: #ffffff;
+  --surface-2: #e8f2ec;
+  --text: #0b1f17;
+  --muted: #43574d;
+  --border: #d3e4da;
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --on-accent: #ffffff;
+  --focus: #047857;
+  --c1: #059669;
+  --c2: #10b981;
+  --c3: #d4a017;
+  --t1: #047857;
+  --t2: #0f766e;
+  --t3: #a16207;
+  --btn-a: #047857;
+  --btn-b: #0b6b54;
+  --cta-text: #065f46;
+  --heart: #b7791f;
+}
+:root[data-palette="zumrad"][data-theme="dark"] {
+  --bg: #07130f;
+  --surface: #0d1f18;
+  --surface-2: #132a21;
+  --text: #e6f2ec;
+  --muted: #9db5a9;
+  --border: #1d3a2e;
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --on-accent: #07130f;
+  --focus: #f5c451;
+  --c1: #10b981;
+  --c2: #34d399;
+  --c3: #f5c451;
+  --t1: #34d399;
+  --t2: #6ee7b7;
+  --t3: #f5c451;
+  --btn-a: #047857;
+  --btn-b: #0b6b54;
+  --cta-text: #065f46;
+  --heart: #f5c451;
+}
+:root:not([data-palette]), :root[data-palette="shaftoli"][data-theme="light"] {
+  --bg: #fff7f3;
+  --surface: #ffffff;
+  --surface-2: #fdede6;
+  --text: #2a1018;
+  --muted: #6a4650;
+  --border: #f1dbd2;
+  --accent: #be123c;
+  --accent-hover: #9f1239;
+  --on-accent: #ffffff;
+  --focus: #be123c;
+  --c1: #e11d48;
+  --c2: #fb7185;
+  --c3: #ea580c;
+  --t1: #be123c;
+  --t2: #e11d48;
+  --t3: #c2410c;
+  --btn-a: #be123c;
+  --btn-b: #c2410c;
+  --cta-text: #be123c;
+  --heart: #e11d48;
+}
+:root[data-palette="shaftoli"][data-theme="dark"] {
+  --bg: #140b10;
+  --surface: #1f1218;
+  --surface-2: #2a1820;
+  --text: #fbeef0;
+  --muted: #c4a7ae;
+  --border: #3a222b;
+  --accent: #fb7185;
+  --accent-hover: #fda4af;
+  --on-accent: #140b10;
+  --focus: #fdba74;
+  --c1: #e11d48;
+  --c2: #fb7185;
+  --c3: #fdba74;
+  --t1: #fb7185;
+  --t2: #fda4af;
+  --t3: #fdba74;
+  --btn-a: #e11d48;
+  --btn-b: #c2410c;
+  --cta-text: #be123c;
+  --heart: #fb7185;
+}
+:root[data-palette="okean"][data-theme="light"] {
+  --bg: #f3fbfd;
+  --surface: #ffffff;
+  --surface-2: #e3f2f7;
+  --text: #062330;
+  --muted: #43606b;
+  --border: #d1e6ed;
+  --accent: #0b6a84;
+  --accent-hover: #155e75;
+  --on-accent: #ffffff;
+  --focus: #0b6a84;
+  --c1: #0891b2;
+  --c2: #3b82f6;
+  --c3: #06b6d4;
+  --t1: #0e7490;
+  --t2: #0369a1;
+  --t3: #1d4ed8;
+  --btn-a: #0e7490;
+  --btn-b: #1d4ed8;
+  --cta-text: #1d4ed8;
+  --heart: #0891b2;
+}
+:root[data-palette="okean"][data-theme="dark"] {
+  --bg: #04111a;
+  --surface: #0a1c28;
+  --surface-2: #102735;
+  --text: #e6f4f8;
+  --muted: #9bb4bf;
+  --border: #18364a;
+  --accent: #22d3ee;
+  --accent-hover: #67e8f9;
+  --on-accent: #04111a;
+  --focus: #22d3ee;
+  --c1: #0891b2;
+  --c2: #3b82f6;
+  --c3: #22d3ee;
+  --t1: #22d3ee;
+  --t2: #38bdf8;
+  --t3: #60a5fa;
+  --btn-a: #0e7490;
+  --btn-b: #1d4ed8;
+  --cta-text: #1d4ed8;
+  --heart: #22d3ee;
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --bg: #0b0f19;
-    --bg-glow: rgba(124, 147, 255, 0.14);
-    --surface: #131a2a;
-    --surface-2: #1b2336;
-    --text: #e8ebf2;
-    --muted: #a3adbf;
-    --border: #253049;
-    --accent: #8ca0ff;
-    --accent-hover: #a9b8ff;
-    --on-accent: #0b0f19;
-    --accent-soft: rgba(140, 160, 255, 0.14);
-    --header-bg: rgba(11, 15, 25, 0.5);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --header-bg-scrolled: rgba(11, 15, 25, 0.8);
-    --glass: rgba(19, 26, 42, 0.55);
-    --glass-strong: rgba(19, 26, 42, 0.82);
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --glass-highlight: rgba(255, 255, 255, 0.12);
-    --blob-a: rgba(67, 97, 238, 0.36);
-    --blob-b: rgba(139, 92, 246, 0.3);
-    --blob-c: rgba(34, 211, 238, 0.14);
-    --blob-d: rgba(236, 72, 153, 0.14);
-    --grad-text: linear-gradient(100deg, #8ca0ff 0%, #b794f6 35%, #f472b6 60%, #8ca0ff 100%);
-    --spot: rgba(140, 160, 255, 0.14);
-    --glow: rgba(139, 92, 246, 0.55);
-    --pglow-a: rgba(124, 140, 255, 0.2);
-    --pglow-b: rgba(168, 85, 247, 0.1);
-    --grain-opacity: 0.07;
-    --dot: rgba(200, 210, 255, 0.11);
-    --divider: rgba(140, 160, 255, 0.2);
-    --divider-glint: rgba(183, 148, 246, 0.6);
-    --selection-bg: rgba(167, 139, 250, 0.4);
-    --selection-text: #ffffff;
-    --sb-thumb: rgba(163, 173, 191, 0.3);
-    --sb-thumb-hover: rgba(140, 160, 255, 0.65);
-    --link-rest: rgba(140, 160, 255, 0.4);
-    --shadow-hover: 0 14px 36px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(140, 160, 255, 0.18);
-    --focus: #a9b8ff;
-    color-scheme: dark;
+  :root:not([data-palette]) {
+    --bg: #04111a;
+    --surface: #0a1c28;
+    --surface-2: #102735;
+    --text: #e6f4f8;
+    --muted: #9bb4bf;
+    --border: #18364a;
+    --accent: #22d3ee;
+    --accent-hover: #67e8f9;
+    --on-accent: #04111a;
+    --focus: #22d3ee;
+    --c1: #0891b2;
+    --c2: #3b82f6;
+    --c3: #22d3ee;
+    --t1: #22d3ee;
+    --t2: #38bdf8;
+    --t3: #60a5fa;
+    --btn-a: #0e7490;
+    --btn-b: #1d4ed8;
+    --cta-text: #1d4ed8;
+    --heart: #22d3ee;
   }
 }
 
@@ -388,6 +574,7 @@ main:focus { outline: none; }
 .site-nav a:hover { color: var(--text); }
 
 .header-actions {
+  position: relative; /* anchors the palette popover to the right edge on phones too */
   display: flex;
   gap: 0.5rem;
 }
@@ -408,6 +595,71 @@ main:focus { outline: none; }
   transition: border-color 0.15s, background-color 0.15s;
 }
 .icon-btn:hover { border-color: var(--accent); background: var(--surface-2); }
+.icon-btn:active { translate: 0 1px; }
+
+/* ---------- Palette picker ---------- */
+.palette-dot {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background: conic-gradient(var(--c1), var(--c2), var(--c3), var(--c1));
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--glass-border);
+}
+.palette-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: 0.15rem;
+  width: 12.5rem;
+  padding: 0.4rem;
+  border: 1px solid var(--glass-border);
+  border-radius: calc(var(--radius-sm) + 6px);
+  background: var(--surface);
+  box-shadow: var(--shadow-hover), inset 0 1px 0 var(--glass-highlight);
+  transform-origin: top right;
+  animation: pop-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.palette-menu[hidden] { display: none; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+.palette-option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: 500 0.92rem/1.2 var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.palette-option:hover { background: var(--surface-2); }
+.palette-option[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); }
+/* A tick after the chosen one. */
+.palette-option[aria-pressed="true"]::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.8rem;
+  margin: -0.2rem 0.2rem 0 auto;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.palette-option:focus-visible { outline-offset: 1px; }
+.swatch {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: conic-gradient(var(--sw-a), var(--sw-b), var(--sw-c), var(--sw-a));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 1px var(--glass-border);
+}
+/* Auto: half of the light default, half of the dark default. */
+.swatch-auto { background: linear-gradient(135deg, #fb7185 0 50%, #0e7490 50% 100%); }
 
 /* Show the icon of the theme you would switch to: both share one grid cell and swap with a
    turn, a fade and a scale. */
@@ -445,6 +697,7 @@ main:focus { outline: none; }
    <html> would make body the scroller and push the sticky header (and the close button) away. */
 @supports (overflow: clip) {
   html.menu-open { overflow: hidden; }
+  html.dialog-open { overflow: hidden; }
 }
 html.menu-visible .site-header {
   z-index: 70;
@@ -1021,18 +1274,19 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 62%, var(--text));
   font-size: 0.8rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 .filter[aria-pressed="true"] {
   border-color: transparent;
-  background: linear-gradient(135deg, #4361ee, #7c3aed);
-  color: #fff;
-  box-shadow: 0 8px 22px -10px rgba(124, 58, 237, 0.8);
+  background: var(--grad-btn);
+  color: var(--on-btn);
+  box-shadow: 0 8px 22px -10px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
-.filter[aria-pressed="true"] .filter-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.filter[aria-pressed="true"] .filter-count { background: rgba(0, 0, 0, 0.2); color: #fff; }
 
 .visually-hidden {
   position: absolute;
@@ -1132,10 +1386,10 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   padding: 1px;
   border-radius: inherit;
   --angle: 0deg;
-  background: conic-gradient(from var(--angle), #4361ee, #8b5cf6, #ec4899, #22d3ee, #4361ee);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  background: conic-gradient(from var(--angle), var(--ring));
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
   mask-composite: exclude;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -1198,6 +1452,35 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
 }
 
 .card-title { font-size: 1.2rem; font-weight: 700; }
+/* The title is the details button (opens the project dialog). */
+.card-more {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.card-more:focus-visible { outline-offset: 4px; }
+.card-media.is-clickable { cursor: zoom-in; }
+
+/* Screenshot still loading: a soft light sweeps across the tinted panel. */
+.card-media.is-loading::after,
+.pd-media.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.16) 50%, transparent 70%) 0 0 / 220% 100%;
+  animation: media-shimmer 1.4s linear infinite;
+  pointer-events: none;
+}
+@keyframes media-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
 /* The title underlines itself in the brand gradient while the card is hovered or focused. */
 .card-title-text {
   padding-bottom: 2px;
@@ -1401,9 +1684,9 @@ a:focus-visible > .link-line { background-size: 100% 2px, 0 1px; }
   overflow: hidden;
   padding: clamp(2.25rem, 6vw, 4rem) clamp(1.5rem, 5vw, 4rem);
   border-radius: calc(var(--radius) + 8px);
-  background: linear-gradient(125deg, #3451d1 0%, #6d3ae6 55%, #a21caf 100%);
-  box-shadow: 0 30px 60px -30px rgba(109, 58, 230, 0.75);
-  color: #fff;
+  background: var(--cta-bg);
+  box-shadow: 0 30px 60px -30px var(--cta-shadow);
+  color: var(--on-btn);
   text-align: center;
 }
 /* Two soft light spots inside the panel. */
@@ -1415,8 +1698,8 @@ a:focus-visible > .link-line { background-size: 100% 2px, 0 1px; }
   border-radius: 50%;
   filter: blur(50px);
 }
-.cta::before { width: 22rem; height: 22rem; left: -6rem; top: -10rem; background: rgba(140, 160, 255, 0.55); }
-.cta::after { width: 20rem; height: 20rem; right: -6rem; bottom: -10rem; background: rgba(244, 114, 182, 0.5); }
+.cta::before { width: 22rem; height: 22rem; left: -6rem; top: -10rem; background: var(--cta-spot-a); }
+.cta::after { width: 20rem; height: 20rem; right: -6rem; bottom: -10rem; background: var(--cta-spot-b); }
 .cta-title {
   font-size: clamp(1.9rem, 5vw, 3rem);
   font-weight: 800;
@@ -1432,11 +1715,11 @@ a:focus-visible > .link-line { background-size: 100% 2px, 0 1px; }
 .btn.btn-cta {
   margin-top: 1.75rem;
   border-color: transparent;
-  background: #fff;
-  color: #4c2bd1;
-  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45), inset 0 -2px 0 rgba(76, 43, 209, 0.12);
+  background: var(--cta-btn-bg);
+  color: var(--cta-text);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45), inset 0 -2px 0 var(--cta-btn-edge);
 }
-.btn.btn-cta:hover { background: #f1edff; color: #3b1fb8; transform: translateY(-2px); }
+.btn.btn-cta:hover { background: var(--cta-btn-hover); color: var(--cta-text); transform: translateY(-2px); }
 .btn.btn-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* ---------- Glass ---------- */
@@ -1607,6 +1890,110 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   to { opacity: 1; transform: none; }
 }
 
+/* ---------- Project dialog ---------- */
+.project-dialog {
+  width: min(62rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) + 6px);
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+.project-dialog[open] { animation: pd-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.project-dialog.is-closing { animation: pd-out 0.2s ease-in forwards; }
+.project-dialog::backdrop {
+  background: rgba(8, 10, 18, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.project-dialog[open]::backdrop { animation: pd-fade 0.32s ease; }
+.project-dialog.is-closing::backdrop { animation: pd-fade 0.2s ease reverse forwards; }
+@keyframes pd-in { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
+@keyframes pd-out { to { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes pd-fade { from { opacity: 0; } }
+
+.pd-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: inherit;
+  background: var(--surface);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--glass-highlight);
+}
+.pd-media {
+  --h: 230;
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 15%, hsl(calc(var(--h) + 30) 85% 70% / 0.55), transparent 55%),
+    linear-gradient(135deg, hsl(var(--h) 62% 42%), hsl(calc(var(--h) + 45) 62% 26%));
+}
+.pd-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.pd-media img.is-loaded { opacity: 1; }
+.pd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.pd-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-right: 3rem; }
+.pd-badge {
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pd-title { font-size: clamp(1.6rem, 3.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.03em; }
+.pd-about { color: var(--muted); font-size: 1.02rem; line-height: 1.65; }
+.pd-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.25rem; }
+.pd-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--glass-border);
+}
+.pd-count { color: var(--muted); font-family: var(--mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.pd-nav .icon-btn,
+.pd-close { border-radius: 50%; padding: 0; }
+.pd-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+}
+@media (max-width: 760px) {
+  .project-dialog { width: calc(100% - 1.5rem); max-height: calc(100dvh - 1.5rem); }
+  .pd-card { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); max-height: calc(100dvh - 1.5rem); }
+  .pd-media { aspect-ratio: 16 / 10; min-height: 0; }
+  .pd-actions .btn { flex: 1 1 0; }
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   margin-top: 2rem;
@@ -1672,7 +2059,7 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   flex: none;
   width: 0.95rem;
   height: 0.95rem;
-  fill: #ec4899;
+  fill: var(--heart);
   animation: heartbeat 2.6s ease-in-out infinite;
 }
 @keyframes heartbeat {
@@ -1737,6 +2124,13 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   .to-top { transition: none; }
   .live-dot::after,
   .heart,
+  .card-media.is-loading::after,
+  .pd-media.is-loading::after,
+  .palette-menu,
+  .project-dialog,
+  .project-dialog[open],
+  .project-dialog::backdrop,
+  .project-dialog[open]::backdrop,
   .lang-btn.is-flipping { animation: none; }
   .btn-open:hover .icon-arrow,
   .btn-open:focus-visible .icon-arrow { translate: none; }

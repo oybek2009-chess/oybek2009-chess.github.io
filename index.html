@@ -18,8 +18,8 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://oybek2009-chess.github.io/">
-  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fff7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#04111a" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -29,12 +29,19 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234361ee'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3EO%3C/text%3E%3C/svg%3E">
   <script>
     (function () {
-      var d = document.documentElement, t, l;
-      try { t = localStorage.getItem('theme'); l = localStorage.getItem('lang'); } catch (e) {}
+      var d = document.documentElement, t, l, p;
+      // Page background per palette [light, dark], for the browser UI colour (theme-color).
+      var P = { binafsha: ['#f6f7fb', '#0b0f19'], zumrad: ['#f6faf7', '#07130f'], shaftoli: ['#fff7f3', '#140b10'], okean: ['#f3fbfd', '#04111a'] };
+      try { t = localStorage.getItem('theme'); l = localStorage.getItem('lang'); p = localStorage.getItem('palette'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') {
         t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
       d.setAttribute('data-theme', t);
+      // No stored palette ("auto"): each theme has its own default.
+      if (!P.hasOwnProperty(p)) p = t === 'dark' ? 'okean' : 'shaftoli';
+      d.setAttribute('data-palette', p);
+      var m = document.querySelectorAll('meta[name="theme-color"]');
+      for (var i = 0; i < m.length; i++) m[i].setAttribute('content', P[p][t === 'dark' ? 1 : 0]);
       if (l === 'uz' || l === 'en') d.setAttribute('lang', l);
       // Hide Uzbek text briefly until app.js swaps in English (CSS reveals it anyway after 1.5s).
       if (l === 'en') d.classList.add('i18n-pending');
@@ -64,6 +71,19 @@
         <a href="#skills" data-i18n="skills">Ko'nikmalar</a>
       </nav>
       <div class="header-actions">
+        <div class="palette">
+          <button type="button" class="icon-btn" id="palette-toggle" aria-expanded="false" aria-controls="palette-menu"
+                  data-i18n-aria="paletteLabel" aria-label="Rang palitrasi">
+            <span class="palette-dot" aria-hidden="true"></span>
+          </button>
+          <div class="palette-menu" id="palette-menu" role="group" data-i18n-label="paletteLabel" aria-label="Rang palitrasi" hidden>
+          <button type="button" class="palette-option" data-palette-choice="auto" aria-pressed="true"><span class="swatch swatch-auto" aria-hidden="true"></span><span data-i18n="paletteAuto">Avto</span></button>
+          <button type="button" class="palette-option" data-palette-choice="binafsha" aria-pressed="false"><span class="swatch" aria-hidden="true" style="--sw-a: #4361ee; --sw-b: #8b5cf6; --sw-c: #ec4899"></span><span data-i18n="paletteBinafsha">Binafsha</span></button>
+          <button type="button" class="palette-option" data-palette-choice="zumrad" aria-pressed="false"><span class="swatch" aria-hidden="true" style="--sw-a: #047857; --sw-b: #10b981; --sw-c: #f5c451"></span><span data-i18n="paletteZumrad">Zumrad</span></button>
+          <button type="button" class="palette-option" data-palette-choice="shaftoli" aria-pressed="false"><span class="swatch" aria-hidden="true" style="--sw-a: #e11d48; --sw-b: #fb7185; --sw-c: #fdba74"></span><span data-i18n="paletteShaftoli">Shaftoli</span></button>
+          <button type="button" class="palette-option" data-palette-choice="okean" aria-pressed="false"><span class="swatch" aria-hidden="true" style="--sw-a: #0e7490; --sw-b: #22d3ee; --sw-c: #3b82f6"></span><span data-i18n="paletteOkean">Okean</span></button>
+          </div>
+        </div>
         <button type="button" class="icon-btn lang-btn" id="lang-toggle" lang="en"
                 data-i18n-aria="langLabel" aria-label="EN: Switch to English">EN</button>
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Mavzuni almashtirish">
@@ -263,5 +283,25 @@
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>
     </button>
   </footer>
+
+  <!-- Project details (app.js fills it). Opened from a card's title button or screenshot; #project/<id> links here. -->
+  <dialog class="project-dialog" id="project-dialog" aria-labelledby="pd-title">
+    <div class="pd-card">
+      <button type="button" class="icon-btn pd-close" data-i18n-aria="close" aria-label="Yopish" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="pd-media" id="pd-media"><img id="pd-img" alt="" width="1280" height="800" decoding="async"></div>
+      <div class="pd-body">
+        <div class="pd-badges" id="pd-badges"></div>
+        <h2 id="pd-title" class="pd-title"></h2>
+        <p class="pd-about" id="pd-about"></p>
+        <ul class="tags pd-tags" id="pd-tags"></ul>
+        <div class="pd-actions" id="pd-actions"></div>
+        <div class="pd-nav">
+          <button type="button" class="icon-btn pd-prev" data-i18n-aria="prevProject" aria-label="Oldingi loyiha"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <span class="pd-count" id="pd-count" aria-hidden="true"></span>
+          <button type="button" class="icon-btn pd-next" data-i18n-aria="nextProject" aria-label="Keyingi loyiha"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

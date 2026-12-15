@@ -1,4 +1,5 @@
 import { projects, skills, i18n } from './data.js';
+import { parseProjectHash, projectHash } from './route.js';
 
 const LANGS = Object.keys(i18n);
 const DEFAULT_LANG = 'uz';
@@ -14,6 +15,10 @@ const missingImages = new Set();
 
 function store(key, value) {
   try { localStorage.setItem(key, value); } catch { /* storage unavailable */ }
+}
+
+function forget(key) {
+  try { localStorage.removeItem(key); } catch { /* storage unavailable */ }
 }
 
 function read(key) {
@@ -95,11 +100,12 @@ function projectCard(p, t, lang) {
 
   if (p.img && !missingImages.has(p.img)) {
     const img = el('img', { alt: '', loading: 'lazy', decoding: 'async', width: '640', height: '400' });
-    img.addEventListener('load', () => media.classList.add('has-img'));
-    img.addEventListener('error', () => { missingImages.add(p.img); img.remove(); });
+    media.classList.add('is-loading'); // a soft shimmer until the screenshot arrives
+    img.addEventListener('load', () => { media.classList.add('has-img'); media.classList.remove('is-loading'); });
+    img.addEventListener('error', () => { missingImages.add(p.img); img.remove(); media.classList.remove('is-loading'); });
     img.src = p.img;
     // Already cached (e.g. on a language switch): show it at once, without the fade-in.
-    if (img.complete && img.naturalWidth) media.classList.add('has-img');
+    if (img.complete && img.naturalWidth) { media.classList.add('has-img'); media.classList.remove('is-loading'); }
     media.append(img);
   }
   // Decorative: the filters already say which category a project is in.
@@ -113,11 +119,18 @@ function projectCard(p, t, lang) {
   actions.append(linkButton(p.repo, t.code, `${t.code}: ${title} (${t.newTab})`, 'btn-ghost'));
 
   const tags = el('ul', { class: 'tags' }, p.tags.map(tag => el('li', { text: label(tag, lang) })));
+  // The title is the keyboard way into the details dialog; the screenshot is a bigger mouse target.
+  const more = el('button', { type: 'button', class: 'card-more', 'data-project': p.id, 'aria-label': `${title}: ${t.details}` }, [
+    el('span', { class: 'card-title-text', text: title }),
+  ]);
+  more.addEventListener('click', () => openProject(p.id, more));
+  media.classList.add('is-clickable');
+  media.addEventListener('click', () => openProject(p.id, more));
 
   return el('article', { class: 'card', 'data-cats': p.cats.join(' '), style: `view-transition-name: card-${p.id}` }, [
     media,
     el('div', { class: 'card-body' }, [
-      el('h3', { class: 'card-title' }, [el('span', { class: 'card-title-text', text: title })]),
+      el('h3', { class: 'card-title' }, [more]),
       el('p', { class: 'card-desc', text: p.desc[lang] }),
       tags,
       actions,
@@ -192,6 +205,7 @@ export function applyLang(lang) {
   updateMenuLabel();
   renderProjects(lang);
   renderSkills(lang);
+  if (dialog?.open) fillDialog(dialogId);
   root.classList.remove('i18n-pending');
 }
 
@@ -691,6 +705,185 @@ function playIntro() {
   setTimeout(restore, 2000);
 }
 
+// ---------- Colour palettes ----------
+// Four palettes, each with light and dark tokens (styles.css). With no stored choice ("auto")
+// each theme uses its default. The head script applies the same rule before first paint.
+const PALETTES = ['binafsha', 'zumrad', 'shaftoli', 'okean'];
+const PALETTE_DEFAULT = { light: 'shaftoli', dark: 'okean' };
+const paletteBtn = document.getElementById('palette-toggle');
+const paletteMenu = document.getElementById('palette-menu');
+
+function paletteChoice() {
+  const stored = read('palette');
+  return PALETTES.includes(stored) ? stored : 'auto';
+}
+
+function applyPalette() {
+  const choice = paletteChoice();
+  const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+  root.dataset.palette = choice === 'auto' ? PALETTE_DEFAULT[theme] : choice;
+  for (const b of document.querySelectorAll('.palette-option')) {
+    b.setAttribute('aria-pressed', String(b.dataset.paletteChoice === choice));
+  }
+  // Browser UI colour follows the page background of the palette.
+  const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+  if (bg) for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', bg);
+}
+
+function setPaletteMenu(open, { focus = false } = {}) {
+  if (!paletteBtn || open === !paletteMenu.hidden) return;
+  paletteMenu.hidden = !open;
+  paletteBtn.setAttribute('aria-expanded', String(open));
+  if (open) (paletteMenu.querySelector('[aria-pressed="true"]') || paletteMenu.querySelector('button')).focus();
+  else if (focus) paletteBtn.focus();
+}
+
+function initPalette() {
+  if (!paletteBtn || !paletteMenu) return;
+  paletteBtn.addEventListener('click', () => setPaletteMenu(paletteMenu.hidden));
+  paletteMenu.addEventListener('click', e => {
+    const b = e.target.closest('.palette-option');
+    if (!b) return;
+    if (b.dataset.paletteChoice === 'auto') forget('palette');
+    else store('palette', b.dataset.paletteChoice);
+    applyPalette(); // stays open, so palettes can be compared
+  });
+  paletteMenu.addEventListener('keydown', e => {
+    const items = [...paletteMenu.querySelectorAll('.palette-option')];
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      items[e.key === 'Home' ? 0 : items.length - 1].focus();
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !paletteMenu.hidden) setPaletteMenu(false, { focus: true });
+  });
+  // Clicking elsewhere or tabbing out closes it.
+  document.addEventListener('click', e => {
+    if (!paletteMenu.hidden && !e.target.closest('.palette')) setPaletteMenu(false);
+  });
+  paletteMenu.addEventListener('focusout', e => {
+    if (e.relatedTarget && !e.relatedTarget.closest('.palette')) setPaletteMenu(false);
+  });
+}
+
+// ---------- Project details dialog ----------
+// A modal <dialog>: big screenshot, full text, category, tags and the two links, with
+// previous/next through the projects the current filter shows. Its URL is #project/<id>
+// (replaceState, so browsing projects does not fill the history).
+const dialog = document.getElementById('project-dialog');
+const DIALOG_CLOSE_FALLBACK_MS = 400;
+let dialogId = null;
+let dialogTrigger = null;
+
+function dialogList() {
+  const shown = projects.filter(p => currentFilter === 'all' || p.cats.includes(currentFilter)).map(p => p.id);
+  return shown.includes(dialogId) ? shown : projects.map(p => p.id);
+}
+
+function fillDialog(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  const t = i18n[currentLang];
+  const title = p.title[currentLang];
+  const media = document.getElementById('pd-media');
+  const img = document.getElementById('pd-img');
+  media.style.setProperty('--h', hueFor(p.id));
+  if (p.img && !missingImages.has(p.img)) {
+    if (img.getAttribute('src') !== p.img) {
+      media.classList.add('is-loading');
+      img.classList.remove('is-loaded');
+      img.onload = () => { img.classList.add('is-loaded'); media.classList.remove('is-loading'); };
+      img.onerror = () => { media.classList.remove('is-loading'); };
+      img.src = p.img;
+      if (img.complete && img.naturalWidth) img.onload();
+    }
+    img.hidden = false;
+  } else {
+    img.hidden = true;
+  }
+  document.getElementById('pd-badges').replaceChildren(...p.cats.map(c => el('span', { class: 'pd-badge', text: t[CAT_LABEL[c]] })));
+  document.getElementById('pd-title').textContent = title;
+  document.getElementById('pd-about').textContent = p.about[currentLang];
+  document.getElementById('pd-tags').replaceChildren(...p.tags.map(tag => el('li', { text: label(tag, currentLang) })));
+  const actions = [];
+  if (p.live) actions.push(openButton(p.live, t.open, `${t.open}: ${title} (${t.newTab})`));
+  actions.push(linkButton(p.repo, t.code, `${t.code}: ${title} (${t.newTab})`, 'btn-ghost'));
+  document.getElementById('pd-actions').replaceChildren(...actions);
+  const list = dialogList();
+  document.getElementById('pd-count').textContent = `${list.indexOf(id) + 1} / ${list.length}`;
+}
+
+function openProject(id, trigger = null) {
+  if (!dialog || !projects.some(p => p.id === id)) return;
+  dialogId = id;
+  if (trigger) dialogTrigger = trigger;
+  fillDialog(id);
+  if (!dialog.open) {
+    dialog.classList.remove('is-closing');
+    dialog.showModal();
+    root.classList.add('dialog-open');
+  }
+  history.replaceState(null, '', projectHash(id));
+}
+
+function stepProject(delta) {
+  const list = dialogList();
+  const i = list.indexOf(dialogId);
+  openProject(list[(i + delta + list.length) % list.length]);
+}
+
+function closeProject() {
+  if (!dialog.open || dialog.classList.contains('is-closing')) return;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    dialog.classList.remove('is-closing');
+    dialog.close();
+  };
+  if (reducedMotion.matches) { finish(); return; }
+  dialog.classList.add('is-closing');
+  dialog.addEventListener('animationend', finish, { once: true });
+  setTimeout(finish, DIALOG_CLOSE_FALLBACK_MS);
+}
+
+function initDialog() {
+  if (!dialog) return;
+  dialog.querySelector('.pd-close').addEventListener('click', closeProject);
+  dialog.querySelector('.pd-prev').addEventListener('click', () => stepProject(-1));
+  dialog.querySelector('.pd-next').addEventListener('click', () => stepProject(1));
+  // Esc: animate out instead of the instant native close.
+  dialog.addEventListener('cancel', e => { e.preventDefault(); closeProject(); });
+  // A click on the backdrop lands on the <dialog> itself (the card fills its box).
+  dialog.addEventListener('click', e => { if (e.target === dialog) closeProject(); });
+  dialog.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    stepProject(e.key === 'ArrowRight' ? 1 : -1);
+  });
+  dialog.addEventListener('close', () => {
+    root.classList.remove('dialog-open');
+    history.replaceState(null, '', location.pathname + location.search);
+    // Back to the card that opened it (re-rendered cards are found again by id).
+    const back = dialogTrigger?.isConnected ? dialogTrigger : document.querySelector(`.card-more[data-project="${dialogId}"]`);
+    back?.focus();
+    dialogTrigger = null;
+    dialogId = null;
+  });
+  const ids = projects.map(p => p.id);
+  const fromHash = () => {
+    const id = parseProjectHash(location.hash, ids);
+    if (id) openProject(id);
+  };
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+}
+
 // ---------- Offline / installable ----------
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
@@ -709,6 +902,7 @@ function registerServiceWorker() {
 export function applyTheme(theme) {
   root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
   updateThemeLabel();
+  applyPalette();
 }
 
 function init() {
@@ -759,6 +953,8 @@ function init() {
   initPointerEffects();
   initProgress();
   initToTop();
+  initPalette();
+  initDialog();
 
   root.classList.add('ready');
 
