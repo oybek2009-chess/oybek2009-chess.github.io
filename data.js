@@ -196,6 +196,7 @@ export const i18n = {
     searchHintOpen: 'ochish',
     searchResults: 'Natijalar',
     searchCancel: 'Bekor',
+    loupeHint: "Ctrl + g'ildirak yoki + / − : lupa o'lchami",
   },
   en: {
     tagline: 'I build educational apps and games in Uzbek.',
@@ -265,5 +266,6 @@ export const i18n = {
     searchHintOpen: 'open',
     searchResults: 'Results',
     searchCancel: 'Cancel',
+    loupeHint: 'Ctrl + scroll or + / −: lens size',
   },
 };

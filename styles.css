@@ -2494,8 +2494,8 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   top: 0;
   left: 0;
   z-index: 70;
-  width: 180px;
-  height: 180px;
+  width: var(--loupe-size, 180px);
+  height: var(--loupe-size, 180px);
   overflow: hidden;
   border-radius: 50%;
   background: var(--surface);
@@ -2529,6 +2529,30 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
     inset 0 0 0 1px rgba(255, 255, 255, 0.3),
     inset 0 0 24px rgba(255, 255, 255, 0.18);
 }
+/* "How to resize" pill under the lens (app.js places it and shows it a few times). */
+.loupe-hint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--lg-border);
+  border-radius: 999px;
+  background: var(--lg-shine), var(--lg-panel);
+  box-shadow: var(--lg-panel-edge);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.9);
+  transition: opacity 0.25s ease, transform 0.45s var(--spring);
+}
+.loupe-hint.is-on { opacity: 1; transform: translateX(-50%); }
+
 /* Chromium: the zoomed picture bends at the rim like real glass. */
 .lg-refract .loupe-view { filter: url(#lg-lens); }
 /* The collage ignores the pointer as decoration; its screenshots take it back for the lens. */

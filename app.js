@@ -634,7 +634,11 @@ function initPointerEffects() {
 // rAF loop), springs in and out, and bends at its rim where Chromium renders the lens filter.
 const LOUPE_SELECTOR = '.card-media img, .pd-media img, .collage-frame img, .about-photo img';
 const LOUPE_ZOOM = 2.5;
-const LOUPE_SIZE = 180;
+const LOUPE_SIZE = 180; // default diameter; the visitor can resize it (remembered)
+const LOUPE_MIN = 120;
+const LOUPE_MAX = 320;
+const LOUPE_HINT_MS = 3200;
+const LOUPE_HINTS_PER_VISIT = 3;
 const LOUPE_EASE = 0.2;
 
 // Where (x, y) on screen falls in the image as drawn: undoes a rotated collage frame and
@@ -667,7 +671,13 @@ function initLoupe() {
   if (!finePointer.matches) return;
   const view = el('div', { class: 'loupe-view' });
   const loupe = el('div', { class: 'loupe', 'aria-hidden': 'true' }, [view]);
-  document.body.append(loupe);
+  const hint = el('div', { class: 'loupe-hint', 'aria-hidden': 'true' });
+  document.body.append(loupe, hint);
+  const clampSize = v => Math.min(LOUPE_MAX, Math.max(LOUPE_MIN, Math.round(v)));
+  let size = clampSize(Number(read('loupeSize')) || LOUPE_SIZE);
+  let ds = size; // the drawn size eases toward size
+  let hintsLeft = read('loupeSized') ? 0 : LOUPE_HINTS_PER_VISIT;
+  let hintTimer = 0;
   let img = null;
   let x = 0;
   let y = 0;
@@ -680,6 +690,7 @@ function initLoupe() {
     img = null;
     placed = false;
     loupe.classList.remove('is-on');
+    hint.classList.remove('is-on');
     root.classList.remove('is-loupe');
   };
   const frame = () => {
@@ -688,12 +699,15 @@ function initLoupe() {
     if (!placed) { lx = x; ly = y; placed = true; }
     lx += (x - lx) * ease;
     ly += (y - ly) * ease;
+    ds += (size - ds) * (reducedMotion.matches ? 1 : 0.22);
     const p = imagePoint(img, lx, ly);
-    loupe.style.translate = `${(lx - LOUPE_SIZE / 2).toFixed(1)}px ${(ly - LOUPE_SIZE / 2).toFixed(1)}px`;
+    loupe.style.setProperty('--loupe-size', `${ds.toFixed(1)}px`);
+    loupe.style.translate = `${(lx - ds / 2).toFixed(1)}px ${(ly - ds / 2).toFixed(1)}px`;
+    hint.style.translate = `${lx.toFixed(1)}px ${(ly + ds / 2 + 14).toFixed(1)}px`;
     view.style.backgroundSize = `${(p.rw * LOUPE_ZOOM).toFixed(1)}px ${(p.rh * LOUPE_ZOOM).toFixed(1)}px`;
-    view.style.backgroundPosition = `${(LOUPE_SIZE / 2 - p.ix * LOUPE_ZOOM).toFixed(1)}px ${(LOUPE_SIZE / 2 - p.iy * LOUPE_ZOOM).toFixed(1)}px`;
+    view.style.backgroundPosition = `${(ds / 2 - p.ix * LOUPE_ZOOM).toFixed(1)}px ${(ds / 2 - p.iy * LOUPE_ZOOM).toFixed(1)}px`;
     view.style.rotate = `${p.deg}deg`;
-    looping = Math.abs(x - lx) > 0.2 || Math.abs(y - ly) > 0.2;
+    looping = Math.abs(x - lx) > 0.2 || Math.abs(y - ly) > 0.2 || Math.abs(size - ds) > 0.3;
     if (looping) requestAnimationFrame(frame);
   };
   const onMove = e => {
@@ -707,10 +721,11 @@ function initLoupe() {
       if (!next) { hide(); return; }
       img = next;
       // Inside the modal dialog the lens must live in the dialog: the top layer covers <body>.
-      if (loupe.parentElement !== (img.closest('dialog') || document.body)) (img.closest('dialog') || document.body).append(loupe);
+      if (loupe.parentElement !== (img.closest('dialog') || document.body)) (img.closest('dialog') || document.body).append(loupe, hint);
       view.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
       loupe.classList.add('is-on');
       root.classList.add('is-loupe');
+      showHint();
     }
     if (!looping) { looping = true; requestAnimationFrame(frame); }
   };
@@ -722,6 +737,38 @@ function initLoupe() {
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('close', hide, true);
   window.addEventListener('blur', hide);
+
+  // How to resize, shown briefly the first few times the lens appears, until it has been used.
+  function showHint() {
+    if (hintsLeft <= 0) return;
+    hintsLeft--;
+    const t = i18n[currentLang];
+    hint.textContent = t.loupeHint;
+    hint.classList.add('is-on');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.classList.remove('is-on'), LOUPE_HINT_MS);
+  }
+  const resize = next => {
+    size = clampSize(next);
+    store('loupeSize', String(size));
+    if (!read('loupeSized')) store('loupeSized', '1');
+    hintsLeft = 0;
+    hint.classList.remove('is-on');
+    if (!looping) { looping = true; requestAnimationFrame(frame); }
+  };
+  // Ctrl+wheel (a trackpad pinch arrives the same way) resizes the lens instead of zooming the
+  // page, only while it is shown; a plain wheel still scrolls.
+  const onWheel = e => {
+    if (!img || !e.ctrlKey) return;
+    e.preventDefault();
+    resize(size * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.002)));
+  };
+  document.addEventListener('wheel', onWheel, { passive: false });
+  document.addEventListener('keydown', e => {
+    if (!img || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '+' || e.key === '=') resize(size + 20);
+    else if (e.key === '-' || e.key === '_') resize(size - 20);
+  });
 }
 
 // ---------- Reading progress ----------
