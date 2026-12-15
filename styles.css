@@ -1339,6 +1339,18 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   .grid.has-featured .card:first-child .card-body { justify-content: center; padding: 1.75rem; }
   .grid.has-featured .card:first-child .card-title { font-size: 1.6rem; }
   .grid.has-featured .card:first-child .card-desc { font-size: 1.05rem; }
+  /* The wide last card mirrors the first: screenshot on the right. */
+  .grid.has-featured-last .card:not([hidden]):last-of-type {
+    grid-column: span 2;
+    flex-direction: row-reverse;
+  }
+  .grid.has-featured-last .card:not([hidden]):last-of-type .card-media {
+    flex: 0 0 58%;
+    border-bottom: 0;
+    border-left: 1px solid var(--glass-border);
+  }
+  .grid.has-featured-last .card:not([hidden]):last-of-type .card-body { justify-content: center; padding: 1.75rem; }
+  .grid.has-featured-last .card:not([hidden]):last-of-type .card-title { font-size: 1.6rem; }
 }
 
 /* Glass card. Tilt (--rx/--ry) and the spotlight position (--sx/--sy) come from app.js on
@@ -2101,6 +2113,99 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
 }
 
+/* ---------- Liquid Glass buttons ---------- */
+/* Apple-style "Liquid Glass": translucent, blurred and saturated like a lens; a specular shine
+   on the top edge and a faint refracted rim at the bottom; a soft springy squash when pressed.
+   One shared layer over the existing button styles (colours still come from the palette). */
+:root {
+  --lg-shine:
+    radial-gradient(120% 85% at 50% -25%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.12));
+  --lg-fill: color-mix(in srgb, var(--surface) 46%, transparent);
+  --lg-border: rgba(255, 255, 255, 0.7);
+  --lg-spec: rgba(255, 255, 255, 0.95);
+  --lg-rim: rgba(255, 255, 255, 0.45);
+  --lg-drop: rgba(15, 23, 42, 0.16);
+  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+:root[data-theme="dark"] {
+  --lg-shine:
+    radial-gradient(120% 85% at 50% -25%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.06));
+  --lg-fill: color-mix(in srgb, var(--surface) 38%, transparent);
+  --lg-border: rgba(255, 255, 255, 0.16);
+  --lg-spec: rgba(255, 255, 255, 0.32);
+  --lg-rim: rgba(255, 255, 255, 0.1);
+  --lg-drop: rgba(0, 0, 0, 0.45);
+}
+
+/* Clear glass: secondary buttons, header icons, filters, back-to-top, dialog arrows. */
+.btn-ghost,
+.icon-btn,
+.filter,
+.to-top {
+  border-color: var(--lg-border);
+  background: var(--lg-shine), var(--lg-fill);
+  box-shadow:
+    inset 0 1px 1px var(--lg-spec),
+    inset 0 -1px 1px var(--lg-rim),
+    0 8px 22px -10px var(--lg-drop),
+    0 2px 5px -2px var(--lg-drop);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+}
+/* Header and dialog icon buttons become round glass pebbles, like iOS toolbar buttons. */
+.icon-btn { border-radius: 999px; }
+.btn-ghost:hover,
+.icon-btn:hover,
+.filter:hover,
+.to-top:hover {
+  border-color: var(--lg-border);
+  background: var(--lg-shine), color-mix(in srgb, var(--surface) 66%, transparent);
+}
+
+/* Tinted glass: the coloured buttons keep their fill, with the same lens light on top. */
+.btn-primary,
+.filter[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+    0 10px 26px -12px var(--glow),
+    0 2px 6px -2px var(--lg-drop);
+}
+.btn-primary { background: var(--lg-shine), var(--grad-btn); }
+.filter[aria-pressed="true"] { background: var(--lg-shine), var(--grad-btn); }
+.btn.btn-cta {
+  background: var(--lg-shine), var(--cta-btn-bg);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 0 var(--cta-btn-edge),
+    0 12px 28px -12px rgba(0, 0, 0, 0.5);
+}
+.btn.btn-cta:hover { background: var(--lg-shine), var(--cta-btn-hover); transform: none; }
+
+/* Spring: a little swell on hover, a squash on press, settling back with an overshoot. */
+.btn,
+.icon-btn,
+.filter,
+.to-top {
+  transition-property: background-color, border-color, color, box-shadow, scale, translate, opacity, visibility;
+  transition-duration: 0.2s, 0.2s, 0.2s, 0.2s, 0.5s, 0.35s, 0.25s, 0.25s;
+  transition-timing-function: ease, ease, ease, ease, var(--lg-spring), cubic-bezier(0.2, 0.9, 0.3, 1.4), ease, ease;
+}
+@media (hover: hover) {
+  .btn:hover,
+  .icon-btn:hover,
+  .filter:hover,
+  .to-top:hover { scale: 1.04; }
+}
+.btn:active,
+.filter:active,
+.to-top:active,
+.icon-btn:active { scale: 0.94; transform: none; }
+.icon-btn:active { translate: none; }
+
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -2114,6 +2219,18 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   .card:hover .card-media img,
   .skills li:hover,
   .btn:active { transform: none; }
+  .btn,
+  .icon-btn,
+  .filter,
+  .to-top,
+  .btn:hover,
+  .icon-btn:hover,
+  .filter:hover,
+  .to-top:hover,
+  .btn:active,
+  .icon-btn:active,
+  .filter:active,
+  .to-top:active { scale: none; }
   .card,
   .card:hover { --lift: 0px; --rx: 0deg; --ry: 0deg; }
   .blob,

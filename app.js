@@ -482,8 +482,10 @@ function applyFilter(filter, announce) {
     if (show) shown++;
   }
   grid.classList.toggle('is-filtered', filter !== 'all');
-  // A wide first card only when it leaves the 3-column rows full (e.g. 8 projects: 2 + 1, 3, 3).
-  grid.classList.toggle('has-featured', filter === 'all' && (shown + 1) % 3 === 0);
+  // Wide cards only where they leave the 3-column rows full: a wide first card for 8 projects
+  // (2 + 1, 3, 3); wide first and last cards for 10 (2 + 1, 3, 3, 1 + 2).
+  grid.classList.toggle('has-featured', filter === 'all' && ((shown + 1) % 3 === 0 || (shown > 3 && (shown + 2) % 3 === 0)));
+  grid.classList.toggle('has-featured-last', filter === 'all' && shown > 3 && (shown + 2) % 3 === 0);
   for (const b of document.querySelectorAll('.filter')) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
   if (announce) {
     const t = i18n[currentLang];
