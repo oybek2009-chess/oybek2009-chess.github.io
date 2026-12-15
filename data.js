@@ -111,6 +111,18 @@ export const projects = [
     tags: ['JavaScript', 'AI'],
     repo: GH + 'komiks-ai', live: PAGES + 'komiks-ai/', img: 'img/komiks-ai.webp',
   },
+  {
+    id: 'kitob-ustaxonasi',
+    cats: ['tools'],
+    title: { uz: 'Kitob ustaxonasi', en: 'Book Workshop' },
+    desc: { uz: "AI yordamida badiiy kitob yaratish: 30 janr, muqova, illyustratsiyalar va ochiq kutubxona.", en: 'Write a novel with AI: 30 genres, a cover, illustrations and an open library.' },
+    about: {
+      uz: "Kitob ustaxonasi — janrni tanlab, g'oyangizni yozsangiz, butun kitobni AI yozib beradigan ilova. Avval reja tuziladi, so'ng har bir bobni muharrir va korrektor tekshiradi. Muqova va bob rasmlarini AI chizadi. Tayyor kitobni o'qish sahifasida o'qiysiz yoki ochiq kutubxonada hamma bilan bo'lishasiz. Ilova sifatida o'rnatiladi va internetsiz ham ochiladi.",
+      en: "Book Workshop writes a whole book from your idea: pick a genre, describe the story, and AI drafts the plan and chapters while an editor and a proofreader check each part. AI also draws the cover and chapter art. Read it in the reader view or share it in the open library. It installs as an app and opens offline.",
+    },
+    tags: ['JavaScript', 'AI', 'PWA'],
+    repo: GH + 'kitob-ustaxonasi', live: PAGES + 'kitob-ustaxonasi/', img: 'img/kitob-ustaxonasi.webp',
+  },
 ];
 
 export const skills = ['JavaScript', 'HTML & CSS', 'PWA', 'TypeScript', 'Next.js', 'NestJS', 'PostgreSQL', { uz: 'Telegram botlar', en: 'Telegram bots' }, 'Cloudflare Workers', 'Git & GitHub'];

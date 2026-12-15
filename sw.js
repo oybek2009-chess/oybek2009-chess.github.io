@@ -1,5 +1,5 @@
 // Offline support for the portfolio. Bump VERSION when this list or the logic below changes.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const PREFIX = 'oybek-portfolio-';
 const CACHE = PREFIX + VERSION;
 // On a slow connection, fall back to the cached copy after this long.
@@ -30,6 +30,7 @@ const PRECACHE = [
   'img/foydali-ilovalar.webp',
   'img/gazeta-dokoni.webp',
   'img/komiks-ai.webp',
+  'img/kitob-ustaxonasi.webp',
   'img/kunimiz.webp',
   'img/shaxmat.webp',
   'img/tezyoz.webp',
