@@ -627,6 +627,103 @@ function initPointerEffects() {
   window.addEventListener('blur', () => { glow?.classList.remove('is-on'); release(); });
 }
 
+
+// ---------- Liquid Glass loupe (desktop) ----------
+// Over a screenshot or photo, a round glass lens follows the mouse and shows the spot under it
+// LOUPE_ZOOM times larger, from the full-size image. It glides after the pointer (eased in a
+// rAF loop), springs in and out, and bends at its rim where Chromium renders the lens filter.
+const LOUPE_SELECTOR = '.card-media img, .pd-media img, .collage-frame img, .about-photo img';
+const LOUPE_ZOOM = 2.5;
+const LOUPE_SIZE = 180;
+const LOUPE_EASE = 0.2;
+
+// Where (x, y) on screen falls in the image as drawn: undoes a rotated collage frame and
+// object-fit/object-position, so the lens shows exactly the pixels under the pointer.
+function imagePoint(img, x, y) {
+  const r = img.getBoundingClientRect();
+  const frame = img.closest('.collage-frame');
+  const deg = frame ? parseFloat(getComputedStyle(frame).rotate) || 0 : 0;
+  const a = (-deg * Math.PI) / 180;
+  const w = img.offsetWidth;
+  const h = img.offsetHeight;
+  const dx = x - (r.left + r.width / 2);
+  const dy = y - (r.top + r.height / 2);
+  const lx = dx * Math.cos(a) - dy * Math.sin(a) + w / 2;
+  const ly = dx * Math.sin(a) + dy * Math.cos(a) + h / 2;
+  const fit = getComputedStyle(img).objectFit;
+  const [px, py] = getComputedStyle(img).objectPosition.split(' ').map(v => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5));
+  const nw = img.naturalWidth;
+  const nh = img.naturalHeight;
+  let sx = w / nw;
+  let sy = h / nh;
+  if (fit === 'cover') sx = sy = Math.max(sx, sy);
+  else if (fit === 'contain') sx = sy = Math.min(sx, sy);
+  const rw = nw * sx;
+  const rh = nh * sy;
+  return { ix: lx - (w - rw) * px, iy: ly - (h - rh) * py, rw, rh, deg };
+}
+
+function initLoupe() {
+  if (!finePointer.matches) return;
+  const view = el('div', { class: 'loupe-view' });
+  const loupe = el('div', { class: 'loupe', 'aria-hidden': 'true' }, [view]);
+  document.body.append(loupe);
+  let img = null;
+  let x = 0;
+  let y = 0;
+  let lx = 0;
+  let ly = 0;
+  let placed = false;
+  let looping = false;
+
+  const hide = () => {
+    img = null;
+    placed = false;
+    loupe.classList.remove('is-on');
+    root.classList.remove('is-loupe');
+  };
+  const frame = () => {
+    if (!img || !img.isConnected) { looping = false; return; }
+    const ease = reducedMotion.matches ? 1 : LOUPE_EASE;
+    if (!placed) { lx = x; ly = y; placed = true; }
+    lx += (x - lx) * ease;
+    ly += (y - ly) * ease;
+    const p = imagePoint(img, lx, ly);
+    loupe.style.translate = `${(lx - LOUPE_SIZE / 2).toFixed(1)}px ${(ly - LOUPE_SIZE / 2).toFixed(1)}px`;
+    view.style.backgroundSize = `${(p.rw * LOUPE_ZOOM).toFixed(1)}px ${(p.rh * LOUPE_ZOOM).toFixed(1)}px`;
+    view.style.backgroundPosition = `${(LOUPE_SIZE / 2 - p.ix * LOUPE_ZOOM).toFixed(1)}px ${(LOUPE_SIZE / 2 - p.iy * LOUPE_ZOOM).toFixed(1)}px`;
+    view.style.rotate = `${p.deg}deg`;
+    looping = Math.abs(x - lx) > 0.2 || Math.abs(y - ly) > 0.2;
+    if (looping) requestAnimationFrame(frame);
+  };
+  const onMove = e => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX;
+    y = e.clientY;
+    let next = e.target instanceof Element ? e.target.closest(LOUPE_SELECTOR) : null;
+    // Only a loaded, visible image (the dialog's fades in once loaded).
+    if (next && !(next.complete && next.naturalWidth && getComputedStyle(next).opacity !== '0')) next = null;
+    if (next !== img) {
+      if (!next) { hide(); return; }
+      img = next;
+      // Inside the modal dialog the lens must live in the dialog: the top layer covers <body>.
+      if (loupe.parentElement !== (img.closest('dialog') || document.body)) (img.closest('dialog') || document.body).append(loupe);
+      view.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+      loupe.classList.add('is-on');
+      root.classList.add('is-loupe');
+    }
+    if (!looping) { looping = true; requestAnimationFrame(frame); }
+  };
+  document.addEventListener('pointermove', onMove, { passive: true });
+  const onOut = e => { if (!e.relatedTarget) hide(); };
+  document.addEventListener('pointerout', onOut, { passive: true });
+  // The page moves under a still pointer; the next mouse move brings the lens back.
+  const onScroll = () => { if (img) hide(); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('close', hide, true);
+  window.addEventListener('blur', hide);
+}
+
 // ---------- Reading progress ----------
 // Scroll-driven CSS animation where supported; otherwise this keeps --progress in step.
 function initProgress() {
@@ -1152,6 +1249,7 @@ function init() {
   initPalette();
   initDialog();
   initSpotlight();
+  initLoupe();
 
   root.classList.add('ready');
 
