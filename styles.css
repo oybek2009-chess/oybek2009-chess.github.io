@@ -204,11 +204,13 @@
   --c3: #f5c451;
   --t1: #34d399;
   --t2: #6ee7b7;
-  --t3: #f5c451;
+  --t3: #5eead4;
   --btn-a: #047857;
   --btn-b: #0b6b54;
   --cta-text: #065f46;
   --heart: #f5c451;
+  /* Gold stays an accent (focus, ring, heart); the aurora and the name gradient stay green/mint. */
+  --blob-c: color-mix(in srgb, #2dd4bf 14%, transparent);
 }
 :root:not([data-palette]), :root[data-palette="shaftoli"][data-theme="light"] {
   --bg: #fff7f3;
@@ -954,7 +956,8 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
 }
 
 .hero-tagline {
-  max-width: 34ch;
+  max-width: 28ch;
+  text-wrap: balance;
   margin-top: 1.25rem;
   font-size: clamp(1.15rem, 2.6vw, 1.5rem);
   line-height: 1.45;
@@ -1168,14 +1171,6 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .stat-num {
-    background: var(--grad-text);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
 .stat-label {
   color: var(--muted);
   font-size: 0.95rem;
@@ -1189,7 +1184,7 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
 /* ---------- About ---------- */
 .about {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   gap: clamp(1.5rem, 5vw, 4rem);
   align-items: center;
 }
@@ -1201,18 +1196,20 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   border-radius: calc(var(--radius) + 10px);
   background: var(--surface);
   box-shadow: var(--shadow-hover), inset 0 1px 0 var(--glass-highlight);
-  rotate: -2deg;
+  max-width: 22rem;
+  justify-self: center;
+  rotate: -1deg;
 }
 /* Soft gradient halo behind the frame, in the hero's colours. */
 .about-photo::before {
   content: "";
   position: absolute;
-  inset: -14px;
+  inset: -6px;
   z-index: -1;
   border-radius: inherit;
   background: var(--grad-text);
-  filter: blur(28px);
-  opacity: 0.35;
+  filter: blur(20px);
+  opacity: 0.15;
 }
 .about-photo img {
   display: block;
@@ -1237,7 +1234,7 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
 }
 @media (max-width: 720px) {
   .about { grid-template-columns: 1fr; }
-  .about-photo { max-width: 26rem; margin-inline: auto; rotate: -1.5deg; }
+  .about-photo { max-width: 22rem; margin-inline: auto; rotate: -1deg; }
 }
 
 /* ---------- Project filters ---------- */
@@ -1284,7 +1281,7 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   border-color: transparent;
   background: var(--grad-btn);
   color: var(--on-btn);
-  box-shadow: 0 8px 22px -10px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .filter[aria-pressed="true"] .filter-count { background: rgba(0, 0, 0, 0.2); color: #fff; }
 
@@ -1413,8 +1410,8 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   overflow: hidden;
   border-bottom: 1px solid var(--glass-border);
   background:
-    radial-gradient(circle at 20% 15%, hsl(calc(var(--h) + 30) 85% 70% / 0.55), transparent 55%),
-    linear-gradient(135deg, hsl(var(--h) 62% 42%), hsl(calc(var(--h) + 45) 62% 26%));
+    radial-gradient(circle at 20% 15%, color-mix(in srgb, var(--c2) 40%, transparent), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--btn-a) 75%, var(--surface)), color-mix(in srgb, var(--btn-b) 55%, var(--bg)));
 }
 
 .card-placeholder {
@@ -1492,58 +1489,29 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   .card:hover .card-title-text { background-size: 100% 2px; }
 }
 
-/* Category pills on the screenshot (dark glass, so they read on any image). */
+/* Category chips above the title: small, filled with the accent tint (tech tags stay outlined). */
 .card-badges {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  pointer-events: none;
+  margin-bottom: -0.25rem;
 }
-.card-badge {
-  padding: 0.22rem 0.62rem;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+.card-badge,
+.pd-badge {
+  padding: 0.18rem 0.55rem;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.66);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px -6px rgba(0, 0, 0, 0.5);
-  color: #fff;
-  font-size: 0.72rem;
+  background: var(--accent-soft);
+  color: color-mix(in srgb, var(--accent) 62%, var(--text));
+  font-family: var(--mono);
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.4;
-}
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .card-badge {
-    -webkit-backdrop-filter: blur(8px) saturate(140%);
-    backdrop-filter: blur(8px) saturate(140%);
-  }
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
 }
 
-/* "Open": a live dot that pings, and an arrow that nudges up-right on hover. */
+/* "Open": an arrow that nudges up-right on hover. */
 .btn-open { gap: 0.5rem; }
-.live-dot {
-  position: relative;
-  flex: none;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
-}
-.live-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: inherit;
-  animation: live-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-@keyframes live-ping {
-  75%, 100% { transform: scale(2.6); opacity: 0; }
-}
 .btn-open .icon-arrow {
   width: 0.9rem;
   height: 0.9rem;
@@ -1565,13 +1533,15 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   list-style: none;
 }
 .tags li {
-  padding: 0.2rem 0.65rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--glass-border);
   border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--text);
+  background: transparent;
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 0.75rem;
 }
+
 
 .card-actions {
   display: flex;
@@ -1918,7 +1888,7 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
 .pd-card {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   max-height: calc(100dvh - 2rem);
   overflow: hidden;
   border: 1px solid var(--glass-border);
@@ -1927,13 +1897,16 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--glass-highlight);
 }
 .pd-media {
-  --h: 230;
   position: relative;
-  min-height: 100%;
+  align-self: start;
+  aspect-ratio: 16 / 10; /* the screenshots are 1280x800: shown whole, never cropped */
+  margin: 1rem 0 1rem 1rem;
   overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
   background:
-    radial-gradient(circle at 20% 15%, hsl(calc(var(--h) + 30) 85% 70% / 0.55), transparent 55%),
-    linear-gradient(135deg, hsl(var(--h) 62% 42%), hsl(calc(var(--h) + 45) 62% 26%));
+    radial-gradient(circle at 20% 15%, color-mix(in srgb, var(--c2) 40%, transparent), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--btn-a) 75%, var(--surface)), color-mix(in srgb, var(--btn-b) 55%, var(--bg)));
 }
 .pd-media img {
   display: block;
@@ -1955,17 +1928,6 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   padding: clamp(1.25rem, 3vw, 2rem);
 }
 .pd-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-right: 3rem; }
-.pd-badge {
-  padding: 0.22rem 0.65rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 .pd-title { font-size: clamp(1.6rem, 3.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.03em; }
 .pd-about { color: var(--muted); font-size: 1.02rem; line-height: 1.65; }
 .pd-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.25rem; }
@@ -1986,11 +1948,14 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   top: 0.75rem;
   right: 0.75rem;
   z-index: 2;
+  background: var(--surface);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--glass-highlight);
 }
+.pd-close:hover { background: var(--surface-2); }
 @media (max-width: 760px) {
   .project-dialog { width: calc(100% - 1.5rem); max-height: calc(100dvh - 1.5rem); }
   .pd-card { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); max-height: calc(100dvh - 1.5rem); }
-  .pd-media { aspect-ratio: 16 / 10; min-height: 0; }
+  .pd-media { margin: 0; border: 0; border-bottom: 1px solid var(--glass-border); border-radius: 0; }
   .pd-actions .btn { flex: 1 1 0; }
 }
 
@@ -2097,6 +2062,27 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
 
+/* Phones: filters in one swipeable row (no page scroll, no visible scrollbar), a compact
+   stats block, and the footer's bottom lines stacked on purpose. */
+@media (max-width: 600px) {
+  .filters {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    margin-inline: calc(-1 * var(--gutter));
+    margin-block: -6px calc(1.5rem - 6px);
+    padding: 6px var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: var(--gutter);
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter { flex: none; padding: 0.35rem 0.5rem 0.35rem 0.85rem; font-size: 0.9rem; }
+  .stat-icon { display: none; }
+  .stat { padding: 0.9rem 0.5rem; }
+  .stat-num { font-size: 1.75rem; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+}
+
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -2122,7 +2108,6 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   .card:hover::before { animation: none; }
   .pointer-glow { display: none; }
   .to-top { transition: none; }
-  .live-dot::after,
   .heart,
   .card-media.is-loading::after,
   .pd-media.is-loading::after,

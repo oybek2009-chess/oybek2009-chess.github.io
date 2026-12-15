@@ -68,11 +68,10 @@ function arrowIcon() {
   return svg;
 }
 
-// The live-site button: a pinging dot, the label and an up-right arrow. Its aria-label is the
-// accessible name, so the decorations never change what screen readers hear.
+// The live-site button: the label and an up-right arrow. Its aria-label is the accessible name,
+// so the arrow never changes what screen readers hear.
 function openButton(href, label, ariaLabel) {
   return el('a', { class: 'btn btn-sm btn-primary btn-open', href, target: '_blank', rel: 'noopener', 'aria-label': ariaLabel }, [
-    el('span', { class: 'live-dot', 'aria-hidden': 'true' }),
     el('span', { text: label }),
     arrowIcon(),
   ]);
@@ -108,9 +107,6 @@ function projectCard(p, t, lang) {
     if (img.complete && img.naturalWidth) { media.classList.add('has-img'); media.classList.remove('is-loading'); }
     media.append(img);
   }
-  // Decorative: the filters already say which category a project is in.
-  media.append(el('div', { class: 'card-badges', 'aria-hidden': 'true' },
-    p.cats.map(c => el('span', { class: 'card-badge', text: t[CAT_LABEL[c]] }))));
 
   const actions = el('div', { class: 'card-actions' });
   if (p.live) {
@@ -130,6 +126,9 @@ function projectCard(p, t, lang) {
   return el('article', { class: 'card', 'data-cats': p.cats.join(' '), style: `view-transition-name: card-${p.id}` }, [
     media,
     el('div', { class: 'card-body' }, [
+      // Decorative: the filters already say which category a project is in.
+      el('div', { class: 'card-badges', 'aria-hidden': 'true' },
+        p.cats.map(c => el('span', { class: 'card-badge', text: t[CAT_LABEL[c]] }))),
       el('h3', { class: 'card-title' }, [more]),
       el('p', { class: 'card-desc', text: p.desc[lang] }),
       tags,

@@ -117,7 +117,7 @@ export const skills = ['JavaScript', 'HTML & CSS', 'PWA', 'TypeScript', 'Next.js
 
 export const i18n = {
   uz: {
-    tagline: "O'zbek tilida ta'lim va o'yin veb-ilovalari yarataman.",
+    tagline: "O'zbek tilida ta'lim va o'yin veb‑ilovalari yarataman.",
     hello: 'Salom, men',
     seeProjects: "Loyihalarni ko'rish",
     projects: 'Loyihalar',
@@ -133,7 +133,7 @@ export const i18n = {
     newTab: 'yangi oynada ochiladi',
     skillsSub: 'Ishlatadigan texnologiyalarim.',
     about: 'Men haqimda',
-    aboutText: "Men Oybekman. O'zbek tilida foydali va qiziqarli veb-ilovalar yarataman: o'yinlar, o'quv vositalari va kundalik yordamchilar. Hammasi bepul va brauzerda ishlaydi.",
+    aboutText: "Men Oybekman. O'zbek tilida foydali va qiziqarli veb‑ilovalar yarataman: o'yinlar, o'quv vositalari va kundalik yordamchilar. Hammasi bepul va brauzerda ishlaydi.",
     aboutCaption: "Do'stlarim bilan (men chapdaman)",
     statProjects: 'ta loyiha',
     filterLabel: 'Loyihalarni saralash',
@@ -157,7 +157,7 @@ export const i18n = {
     catGame: "O'yin",
     catLearn: "Ta'lim",
     catTools: 'Vosita',
-    footerTagline: "O'zbek tilida foydali va qiziqarli veb-ilovalar.",
+    footerTagline: "O'zbek tilida foydali va qiziqarli veb‑ilovalar.",
     footerNav: "Bo'limlar",
     footerContacts: 'Aloqa',
     footerRepo: 'Sayt kodi',
