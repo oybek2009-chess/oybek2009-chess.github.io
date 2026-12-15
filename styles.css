@@ -2119,7 +2119,7 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
    One shared layer over the existing button styles (colours still come from the palette). */
 :root {
   --lg-shine:
-    radial-gradient(120% 85% at 50% -25%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 58%),
+    radial-gradient(120% 85% at var(--lx, 50%) var(--ly, -25%), rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 58%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.12));
   --lg-fill: color-mix(in srgb, var(--surface) 46%, transparent);
   --lg-border: rgba(255, 255, 255, 0.7);
@@ -2130,7 +2130,7 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
 }
 :root[data-theme="dark"] {
   --lg-shine:
-    radial-gradient(120% 85% at 50% -25%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 58%),
+    radial-gradient(120% 85% at var(--lx, 50%) var(--ly, -25%), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 58%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.06));
   --lg-fill: color-mix(in srgb, var(--surface) 38%, transparent);
   --lg-border: rgba(255, 255, 255, 0.16);
@@ -2219,6 +2219,63 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
 .to-top:active,
 .icon-btn:active { scale: 0.94; transform: none; }
 .icon-btn:active { translate: none; }
+
+
+/* ---------- Liquid Glass details ---------- */
+/* Panels share one glass recipe: translucent, blurred, with a bright top edge and a soft rim. */
+:root {
+  --lg-panel: color-mix(in srgb, var(--surface) 62%, transparent);
+  --lg-panel-edge:
+    inset 0 1px 1px var(--lg-spec),
+    inset 0 -1px 1px var(--lg-rim),
+    0 18px 40px -18px var(--lg-drop);
+}
+:root[data-theme="dark"] { --lg-panel: color-mix(in srgb, var(--surface) 55%, transparent); }
+
+/* Rim light: a hairline that is brightest at the top-left, like light catching a glass edge.
+   A gradient border masked to the 1px ring, so it never covers the label. */
+/* :where() keeps this at zero specificity, so placed buttons (the dialog close) stay put. */
+:where(.btn-ghost, .icon-btn, .filter) { position: relative; }
+.btn-ghost::before,
+.icon-btn::before,
+.filter::before,
+.to-top::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--lg-spec), transparent 38%, transparent 62%, var(--lg-rim));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Glass panels: palette menu, stats row, phone menu list. */
+.palette-menu,
+.stats {
+  background: var(--lg-shine), var(--lg-panel);
+  border-color: var(--lg-border);
+  box-shadow: var(--lg-panel-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+.palette-menu { box-shadow: var(--lg-panel-edge), var(--shadow-hover); }
+.mobile-menu .menu-list {
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--lg-border);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--lg-shine), var(--lg-panel);
+  box-shadow: var(--lg-panel-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+/* A touch smaller inside the glass panel, so the longest item keeps clear of its edge. */
+.mobile-menu .menu-link { font-size: clamp(2rem, 9.5vw, 3rem); }
+/* The project dialog stays solid for reading; it just gets the glass edge light. */
+.pd-card { box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55), inset 0 1px 1px var(--lg-spec), inset 0 -1px 1px var(--lg-rim); }
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {

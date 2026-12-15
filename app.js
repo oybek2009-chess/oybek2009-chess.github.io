@@ -550,6 +550,8 @@ function initStats() {
 const MAGNET_SELECTOR = '.btn-primary, .btn-cta, .hero .btn-ghost, .filter';
 const MAGNET_MAX_PX = 6;
 const GLOW_EASE = 0.12;
+// Glass buttons whose shine follows the mouse (--lx/--ly: the highlight's place in the button).
+const SHINE_SELECTOR = '.btn-ghost, .icon-btn, .filter, .to-top, .btn-primary, .btn-cta';
 
 function initPointerEffects() {
   if (!finePointer.matches || reducedMotion.matches) return;
@@ -561,6 +563,11 @@ function initPointerEffects() {
   let glowPlaced = false;
   let magnet = null;
   let looping = false;
+  let shiny = null;
+  const unshine = () => {
+    if (shiny) { shiny.style.removeProperty('--lx'); shiny.style.removeProperty('--ly'); }
+    shiny = null;
+  };
 
   const release = () => {
     if (magnet) magnet.style.translate = '';
@@ -593,6 +600,14 @@ function initPointerEffects() {
     glow?.classList.add('is-on');
     const next = e.target.closest?.(MAGNET_SELECTOR) || null;
     if (next !== magnet) { release(); magnet = next; }
+    const glassEl = e.target.closest?.(SHINE_SELECTOR) || null;
+    if (glassEl !== shiny) { unshine(); shiny = glassEl; }
+    if (shiny) {
+      const r = shiny.getBoundingClientRect();
+      // The highlight sits above the pointer, a little outside the top edge, like a light source.
+      shiny.style.setProperty('--lx', `${(((x - r.left) / r.width) * 100).toFixed(1)}%`);
+      shiny.style.setProperty('--ly', `${((((y - r.top) / r.height) * 100) - 60).toFixed(1)}%`);
+    }
     if (!looping) { looping = true; requestAnimationFrame(tick); }
   };
   // Leaving the window: the glow fades out and any pulled button springs back.
@@ -600,6 +615,7 @@ function initPointerEffects() {
     if (e.relatedTarget) return;
     glow?.classList.remove('is-on');
     release();
+    unshine();
   };
   document.addEventListener('pointermove', onMove, { passive: true });
   document.addEventListener('pointerout', onOut, { passive: true });
