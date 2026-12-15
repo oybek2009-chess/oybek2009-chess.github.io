@@ -913,20 +913,20 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
 .grid .card[hidden] { display: none; }
 
 /* With every project shown, the first one is a wide featured card on big screens
-   (3 columns: 2 + 1, then 3 + 3 fills all 8 exactly). */
+   (app.js sets .has-featured only when that leaves the 3-column rows full). */
 @media (min-width: 1000px) {
-  .grid:not(.is-filtered) .card:first-child {
+  .grid.has-featured .card:first-child {
     grid-column: span 2;
     flex-direction: row;
   }
-  .grid:not(.is-filtered) .card:first-child .card-media {
+  .grid.has-featured .card:first-child .card-media {
     flex: 0 0 58%;
     border-bottom: 0;
     border-right: 1px solid var(--glass-border);
   }
-  .grid:not(.is-filtered) .card:first-child .card-body { justify-content: center; padding: 1.75rem; }
-  .grid:not(.is-filtered) .card:first-child .card-title { font-size: 1.6rem; }
-  .grid:not(.is-filtered) .card:first-child .card-desc { font-size: 1.05rem; }
+  .grid.has-featured .card:first-child .card-body { justify-content: center; padding: 1.75rem; }
+  .grid.has-featured .card:first-child .card-title { font-size: 1.6rem; }
+  .grid.has-featured .card:first-child .card-desc { font-size: 1.05rem; }
 }
 
 /* Glass card. Tilt (--rx/--ry) and the spotlight position (--sx/--sy) come from app.js on

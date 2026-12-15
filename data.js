@@ -67,6 +67,14 @@ export const projects = [
     tags: ['HTML', 'CSS'],
     repo: GH + 'gazeta-dokoni', live: PAGES + 'gazeta-dokoni/', img: 'img/gazeta-dokoni.webp',
   },
+  {
+    id: 'komiks-ai',
+    cats: ['tools'],
+    title: { uz: 'Komiks AI', en: 'Komiks AI' },
+    desc: { uz: 'Komiksni bir tugma bilan yaratadigan AI ilova: ssenariy, personajlar, sahnalar va PNG/PDF eksport.', en: 'Make a comic with one button: AI writes the script, draws the scenes, and exports to PNG or PDF.' },
+    tags: ['JavaScript', 'AI'],
+    repo: GH + 'komiks-ai', live: PAGES + 'komiks-ai/', img: 'img/komiks-ai.webp',
+  },
 ];
 
 export const skills = ['JavaScript', 'HTML & CSS', 'PWA', 'TypeScript', 'Next.js', 'NestJS', 'PostgreSQL', { uz: 'Telegram botlar', en: 'Telegram bots' }, 'Cloudflare Workers', 'Git & GitHub'];
