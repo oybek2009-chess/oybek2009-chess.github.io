@@ -18,8 +18,8 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://oybek2009-chess.github.io/">
-  <meta name="theme-color" content="#fff7f3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#04111a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)">
   <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -38,8 +38,8 @@
         t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
       d.setAttribute('data-theme', t);
-      // No stored palette ("auto"): each theme has its own default.
-      if (!P.hasOwnProperty(p)) p = t === 'dark' ? 'okean' : 'shaftoli';
+      // No stored palette ("auto"): the purple-blue binafsha in both themes.
+      if (!P.hasOwnProperty(p)) p = 'binafsha';
       d.setAttribute('data-palette', p);
       var m = document.querySelectorAll('meta[name="theme-color"]');
       for (var i = 0; i < m.length; i++) m[i].setAttribute('content', P[p][t === 'dark' ? 1 : 0]);

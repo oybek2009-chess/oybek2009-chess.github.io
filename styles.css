@@ -138,10 +138,9 @@
 }
 
 /* ---------- Palettes ---------- */
-/* Picked in the header (app.js, stored); with no choice the light theme uses shaftoli and the
-   dark theme okean (the head script sets data-palette before first paint). Without JS the same
-   defaults apply through :not([data-palette]). */
-:root[data-palette="binafsha"][data-theme="light"] {
+/* Picked in the header (app.js, stored); with no choice both themes use binafsha (the head script
+   sets data-palette before first paint). Without JS the same default applies through :not([data-palette]). */
+:root:not([data-palette]), :root[data-palette="binafsha"][data-theme="light"] {
   --bg: #f6f7fb;
   --surface: #ffffff;
   --surface-2: #eef1f8;
@@ -231,7 +230,7 @@
   /* Gold stays an accent (focus, ring, heart); the aurora and the name gradient stay green/mint. */
   --blob-c: color-mix(in srgb, #2dd4bf 14%, transparent);
 }
-:root:not([data-palette]), :root[data-palette="shaftoli"][data-theme="light"] {
+:root[data-palette="shaftoli"][data-theme="light"] {
   --bg: #fff7f3;
   --surface: #ffffff;
   --surface-2: #fdede6;
@@ -321,26 +320,26 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-palette]) {
-    --bg: #04111a;
-    --surface: #0a1c28;
-    --surface-2: #102735;
-    --text: #e6f4f8;
-    --muted: #9bb4bf;
-    --border: #18364a;
-    --accent: #22d3ee;
-    --accent-hover: #67e8f9;
-    --on-accent: #04111a;
-    --focus: #22d3ee;
-    --c1: #0891b2;
-    --c2: #3b82f6;
-    --c3: #22d3ee;
-    --t1: #22d3ee;
-    --t2: #38bdf8;
-    --t3: #60a5fa;
-    --btn-a: #0e7490;
-    --btn-b: #1d4ed8;
-    --cta-text: #1d4ed8;
-    --heart: #22d3ee;
+    --bg: #0b0f19;
+    --surface: #131a2a;
+    --surface-2: #1b2336;
+    --text: #e8ebf2;
+    --muted: #a3adbf;
+    --border: #253049;
+    --accent: #8ca0ff;
+    --accent-hover: #a9b8ff;
+    --on-accent: #0b0f19;
+    --focus: #a9b8ff;
+    --c1: #4361ee;
+    --c2: #8b5cf6;
+    --c3: #ec4899;
+    --t1: #8ca0ff;
+    --t2: #b794f6;
+    --t3: #f472b6;
+    --btn-a: #3f5be8;
+    --btn-b: #7c3aed;
+    --cta-text: #4c2bd1;
+    --heart: #f472b6;
   }
 }
 

@@ -708,7 +708,7 @@ function playIntro() {
 // Four palettes, each with light and dark tokens (styles.css). With no stored choice ("auto")
 // each theme uses its default. The head script applies the same rule before first paint.
 const PALETTES = ['binafsha', 'zumrad', 'shaftoli', 'okean'];
-const PALETTE_DEFAULT = { light: 'shaftoli', dark: 'okean' };
+const PALETTE_DEFAULT = { light: 'binafsha', dark: 'binafsha' };
 const paletteBtn = document.getElementById('palette-toggle');
 const paletteMenu = document.getElementById('palette-menu');
 
