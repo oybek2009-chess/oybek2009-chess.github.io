@@ -1,5 +1,5 @@
 // Offline support for the portfolio. Bump VERSION when this list or the logic below changes.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const PREFIX = 'oybek-portfolio-';
 const CACHE = PREFIX + VERSION;
 // On a slow connection, fall back to the cached copy after this long.
@@ -13,6 +13,8 @@ let slowUntil = 0;
 const PRECACHE = [
   'index.html',
   'styles.css',
+  'fonts/manrope-latin-wght-normal.woff2',
+  'fonts/manrope-latin-ext-wght-normal.woff2',
   'app.js',
   'data.js',
   'route.js',
