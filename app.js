@@ -50,6 +50,29 @@ function initials(title) {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
+// Category pill text on each card (i18n keys).
+const CAT_LABEL = { game: 'catGame', learn: 'catLearn', tools: 'catTools' };
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function arrowIcon() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  for (const [k, v] of Object.entries({ class: 'icon icon-arrow', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' })) svg.setAttribute(k, v);
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M7 17L17 7M8 7h9v9');
+  svg.append(path);
+  return svg;
+}
+
+// The live-site button: a pinging dot, the label and an up-right arrow. Its aria-label is the
+// accessible name, so the decorations never change what screen readers hear.
+function openButton(href, label, ariaLabel) {
+  return el('a', { class: 'btn btn-sm btn-primary btn-open', href, target: '_blank', rel: 'noopener', 'aria-label': ariaLabel }, [
+    el('span', { class: 'live-dot', 'aria-hidden': 'true' }),
+    el('span', { text: label }),
+    arrowIcon(),
+  ]);
+}
+
 function linkButton(href, label, ariaLabel, variant) {
   return el('a', {
     class: `btn btn-sm ${variant}`,
@@ -79,10 +102,13 @@ function projectCard(p, t, lang) {
     if (img.complete && img.naturalWidth) media.classList.add('has-img');
     media.append(img);
   }
+  // Decorative: the filters already say which category a project is in.
+  media.append(el('div', { class: 'card-badges', 'aria-hidden': 'true' },
+    p.cats.map(c => el('span', { class: 'card-badge', text: t[CAT_LABEL[c]] }))));
 
   const actions = el('div', { class: 'card-actions' });
   if (p.live) {
-    actions.append(linkButton(p.live, t.open, `${t.open}: ${title} (${t.newTab})`, 'btn-primary'));
+    actions.append(openButton(p.live, t.open, `${t.open}: ${title} (${t.newTab})`));
   }
   actions.append(linkButton(p.repo, t.code, `${t.code}: ${title} (${t.newTab})`, 'btn-ghost'));
 
@@ -91,7 +117,7 @@ function projectCard(p, t, lang) {
   return el('article', { class: 'card', 'data-cats': p.cats.join(' '), style: `view-transition-name: card-${p.id}` }, [
     media,
     el('div', { class: 'card-body' }, [
-      el('h3', { class: 'card-title', text: title }),
+      el('h3', { class: 'card-title' }, [el('span', { class: 'card-title-text', text: title })]),
       el('p', { class: 'card-desc', text: p.desc[lang] }),
       tags,
       actions,
@@ -706,11 +732,18 @@ function init() {
     store('theme', next);
   });
 
-  document.getElementById('lang-toggle').addEventListener('click', () => {
+  const langBtn = document.getElementById('lang-toggle');
+  langBtn.addEventListener('click', () => {
     const next = currentLang === 'uz' ? 'en' : 'uz';
     applyLang(next);
     store('lang', next);
+    // A quick flip as the label changes; restarted on every press.
+    if (reducedMotion.matches) return;
+    langBtn.classList.remove('is-flipping');
+    void langBtn.offsetWidth;
+    langBtn.classList.add('is-flipping');
   });
+  langBtn.addEventListener('animationend', () => langBtn.classList.remove('is-flipping'));
 
   initMenu();
 
