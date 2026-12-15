@@ -123,6 +123,18 @@ export const projects = [
     tags: ['JavaScript', 'AI', 'PWA'],
     repo: GH + 'kitob-ustaxonasi', live: PAGES + 'kitob-ustaxonasi/', img: 'img/kitob-ustaxonasi.webp',
   },
+  {
+    id: 'kayfiyat',
+    cats: ['tools'],
+    title: { uz: 'Kayfiyat', en: 'Kayfiyat' },
+    desc: { uz: "19 ta estetik uslub, jonli manzaralar, Liquid Glass interfeysi va fon rasmlari.", en: '19 aesthetic styles, living scenes, a Liquid Glass interface and wallpapers.' },
+    about: {
+      uz: "Kayfiyat — 19 ta estetik uslubdan iborat interaktiv galereya. Har bir uslubning o'z ranglari, shrifti, iqtibosi va SVG'da chizilgan jonli manzarasi bor: gulbarglar yog'adi, to'lqinlar chayqaladi, har uslubning o'z tovushi bor. Manzarani telefon yoki kompyuter uchun fon rasmi qilib yuklab olasiz. Liquid Glass o'yingohi, mavzuli galereya va 66 ta sozlama ham bor.",
+      en: "Kayfiyat is an interactive gallery of 19 aesthetic styles. Each has its own colours, font, quote and a living SVG scene: petals fall, waves roll, and every style has its own sound. Download any scene as a phone or desktop wallpaper. There is also a Liquid Glass playground, a themed gallery and 66 settings.",
+    },
+    tags: ['JavaScript', 'SVG'],
+    repo: GH + 'kayfiyat', live: PAGES + 'kayfiyat/', img: 'img/kayfiyat.webp',
+  },
 ];
 
 export const skills = ['JavaScript', 'HTML & CSS', 'PWA', 'TypeScript', 'Next.js', 'NestJS', 'PostgreSQL', { uz: 'Telegram botlar', en: 'Telegram bots' }, 'Cloudflare Workers', 'Git & GitHub'];
