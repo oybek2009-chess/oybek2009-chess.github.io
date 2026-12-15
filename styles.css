@@ -391,19 +391,42 @@ p { text-wrap: pretty; }
 .hero-title ::selection,
 .stat-num ::selection { -webkit-text-fill-color: var(--selection-text); }
 
-/* Slim themed scrollbar (standard where supported, WebKit pseudo-elements for Safari). */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--sb-thumb) transparent;
+/* Liquid Glass scrollbar: a frosted track with a brand-gradient glass thumb (lit top edge,
+   white sheen down its left side). Blink/WebKit draw it from the pseudo-elements; Chrome ignores
+   those once scrollbar-color is set, so the standard thin bar is for Firefox only. */
+:root {
+  --sb-track: rgba(255, 255, 255, 0.4);
+  --sb-track-edge: rgba(15, 23, 42, 0.06);
 }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
+:root[data-theme="dark"] {
+  --sb-track: rgba(255, 255, 255, 0.04);
+  --sb-track-edge: rgba(255, 255, 255, 0.06);
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb-hover) transparent;
+  }
+}
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--sb-track) padding-box;
+  box-shadow: inset 0 0 0 1px var(--sb-track-edge);
+}
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 999px;
-  background: var(--sb-thumb) padding-box;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%) padding-box,
+    linear-gradient(180deg, var(--btn-a), var(--btn-b)) padding-box;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -1px 1px rgba(0, 0, 0, 0.15);
 }
-::-webkit-scrollbar-thumb:hover { background-color: var(--sb-thumb-hover); }
+/* Grabbed or hovered: the glass swells to fill the track. */
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active { border-width: 2px; }
+::-webkit-scrollbar-corner { background: transparent; }
 
 /* ---------- Aurora ---------- */
 /* Soft colour blobs drifting behind everything. Radial gradients instead of filter: blur
