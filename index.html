@@ -82,6 +82,8 @@
         <a href="#skills" data-i18n="skills">Ko'nikmalar</a>
       </nav>
       <div class="header-actions">
+        <button type="button" class="icon-btn search-btn" id="search-toggle" aria-haspopup="dialog" aria-controls="spotlight"
+                data-i18n-aria="searchOpen" aria-label="Loyihalarni qidirish (Ctrl+K)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
         <div class="palette">
           <button type="button" class="icon-btn" id="palette-toggle" aria-expanded="false" aria-controls="palette-menu"
                   data-i18n-aria="paletteLabel" aria-label="Rang palitrasi">
@@ -312,6 +314,25 @@
           <button type="button" class="icon-btn pd-next" data-i18n-aria="nextProject" aria-label="Keyingi loyiha"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
       </div>
+    </div>
+  </dialog>
+
+  <!-- Spotlight: iOS-style search over the projects (Ctrl+K or /). app.js fills the list. -->
+  <dialog class="spotlight" id="spotlight" data-i18n-label="searchLabel" aria-label="Qidiruv">
+    <div class="spotlight-card">
+      <div class="spotlight-field">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="spotlight-input" type="search" role="combobox" aria-expanded="true" aria-controls="spotlight-list"
+               aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="go"
+               data-i18n-placeholder="searchPlaceholder" placeholder="Loyiha, texnologiya yoki toifa…"
+               data-i18n-label="searchLabel" aria-label="Qidiruv">
+        <kbd class="spotlight-esc" aria-hidden="true">Esc</kbd>
+        <button type="button" class="spotlight-cancel" data-i18n="searchCancel">Bekor</button>
+      </div>
+      <ul class="spotlight-list" id="spotlight-list" role="listbox" data-i18n-label="searchResults" aria-label="Natijalar"></ul>
+      <p class="spotlight-empty" id="spotlight-empty" data-i18n="searchEmpty" hidden>Hech narsa topilmadi. Boshqa so'z bilan urinib ko'ring.</p>
+      <p class="spotlight-hint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="searchHintMove">tanlash</span> <kbd>Enter</kbd> <span data-i18n="searchHintOpen">ochish</span></p>
+      <p class="visually-hidden" id="spotlight-status" aria-live="polite"></p>
     </div>
   </dialog>
 </body>

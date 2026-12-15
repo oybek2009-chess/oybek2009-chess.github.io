@@ -1772,17 +1772,19 @@ a:focus-visible > .link-line { background-size: 100% 2px, 0 1px; }
 /* ---------- Scroll reveal ---------- */
 /* app.js adds .reveal (hidden start) only when it can also reveal: content is never hidden
    without JS or with reduced motion. `translate` keeps it apart from the card's tilt transform. */
+/* iOS-style: rises on a spring out of a slight blur. */
 .reveal {
   opacity: 0;
-  translate: 0 16px;
-  transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  translate: 0 24px;
+  filter: blur(6px);
+  transition: opacity 0.6s ease, translate 0.9s var(--spring), filter 0.6s ease;
   transition-delay: var(--reveal-delay, 0ms);
 }
-.reveal.is-in { opacity: 1; translate: none; }
+.reveal.is-in { opacity: 1; translate: none; filter: none; }
 /* The card's own transition list would override the one above; merge them. */
 .card.reveal {
-  transition: opacity 0.6s ease var(--reveal-delay, 0ms), translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms),
-    transform 0.25s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: opacity 0.6s ease var(--reveal-delay, 0ms), translate 0.9s var(--spring) var(--reveal-delay, 0ms),
+    filter 0.6s ease var(--reveal-delay, 0ms), transform 0.25s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 /* ---------- Pointer glow (desktop, app.js) ---------- */
@@ -2300,6 +2302,190 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
 /* The project dialog stays solid for reading; it just gets the glass edge light. */
 .pd-card { box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55), inset 0 1px 1px var(--lg-spec), inset 0 -1px 1px var(--lg-rim); }
 
+/* ---------- iOS motion ---------- */
+/* A spring with a soft 1-2% overshoot (iOS "smooth" spring). linear() approximates it; older
+   browsers keep a plain ease-out. app.js uses the same curve for script-driven motion. */
+:root { --spring: cubic-bezier(0.2, 0.8, 0.2, 1); }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1);
+  }
+}
+
+/* App-launch zoom (app.js animates the panel from the card): no CSS pop-in on top of it,
+   and on the way back only the backdrop fades. */
+.project-dialog.is-launching[open] { animation: none; }
+.project-dialog.is-landing::backdrop { animation: pd-fade 0.38s ease reverse forwards; }
+
+/* ---------- Spotlight search ---------- */
+.search-btn .icon { width: 1.1rem; height: 1.1rem; }
+.spotlight {
+  width: min(40rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: clamp(4rem, 12vh, 8rem) auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+.spotlight::backdrop {
+  background: rgba(8, 10, 18, 0.35);
+  -webkit-backdrop-filter: blur(6px) saturate(140%);
+  backdrop-filter: blur(6px) saturate(140%);
+}
+.spotlight[open]::backdrop { animation: pd-fade 0.3s ease; }
+.spotlight.is-closing::backdrop { animation: pd-fade 0.2s ease reverse forwards; }
+.spotlight-card {
+  display: flex;
+  flex-direction: column;
+  max-height: min(34rem, calc(100dvh - 8rem));
+  overflow: hidden;
+  border: 1px solid var(--lg-border);
+  border-radius: 1.6rem;
+  background: var(--lg-shine), color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow: var(--lg-panel-edge), 0 40px 90px -30px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  transform-origin: top center;
+}
+/* Drops in from the top and settles on the spring, out of a slight blur. */
+.spotlight[open] .spotlight-card { animation: spot-in 0.6s var(--spring); }
+.spotlight.is-closing .spotlight-card { animation: spot-out 0.2s ease-in forwards; }
+@keyframes spot-in { from { opacity: 0; transform: translateY(-18px) scale(0.94); filter: blur(8px); } }
+@keyframes spot-out { to { opacity: 0; transform: translateY(-8px) scale(0.97); filter: blur(4px); } }
+
+.spotlight-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+}
+.spotlight-field > .icon { flex: none; width: 1.3rem; height: 1.3rem; color: var(--muted); }
+.spotlight-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 600 1.2rem/1.3 var(--font);
+  letter-spacing: -0.01em;
+  outline: none;
+}
+.spotlight-field input::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); font-weight: 500; }
+.spotlight-field input::-webkit-search-cancel-button { display: none; }
+.spotlight kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--muted);
+  font: 600 0.72rem/1.2 var(--mono);
+}
+.spotlight-cancel {
+  display: none;
+  padding: 0.4rem 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 1rem/1 var(--font);
+  cursor: pointer;
+}
+
+.spotlight-list {
+  margin: 0;
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.spotlight-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, scale 0.35s var(--spring);
+}
+.spotlight-item.is-active {
+  background: var(--lg-shine), color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 0 1px 1px var(--lg-spec), inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.spotlight-item:active { scale: 0.98; }
+.spotlight-thumb {
+  display: block;
+  width: 4rem;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: 0.6rem;
+  background: var(--surface-2);
+}
+.spotlight-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.spotlight-ph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: hsl(var(--h) 60% 45%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.spotlight-text { display: grid; gap: 0.15rem; min-width: 0; }
+.spotlight-title { font-weight: 700; letter-spacing: -0.01em; }
+.spotlight-title mark {
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: inherit;
+}
+.spotlight-desc {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spotlight-cats { color: var(--muted); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.spotlight-empty { margin: 0; padding: 2rem 1.25rem; color: var(--muted); text-align: center; }
+.spotlight-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.6rem 1.1rem;
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.spotlight-hint span { margin-right: 0.6rem; }
+
+/* Phones: five header buttons (search added) fit at 375px: 40px targets, tighter gaps. */
+@media (max-width: 420px) {
+  .header-actions { gap: 0.3rem; }
+  .header-actions .icon-btn { min-width: 2.5rem; height: 2.5rem; }
+}
+
+/* Phones: a sheet from the top with an iOS "Cancel" button instead of the keyboard hints. */
+@media (max-width: 540px) {
+  .spotlight { width: calc(100% - 1rem); margin-top: max(0.5rem, env(safe-area-inset-top, 0px)); }
+  .spotlight-card { max-height: calc(100dvh - 1rem); border-radius: 1.4rem; }
+  .spotlight .spotlight-esc,
+  .spotlight-hint,
+  .spotlight-cats { display: none; }
+  .spotlight-cancel { display: block; }
+  .spotlight-field input { font-size: 1.05rem; }
+}
+
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -2350,7 +2536,10 @@ html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7,
   .btn-open:focus-visible .icon-arrow { translate: none; }
   /* Scroll-driven bar: keep it tracking the scroll position (its duration is not time). */
   .progress { animation-duration: auto !important; }
-  .reveal { opacity: 1; translate: none; }
+  .reveal { opacity: 1; translate: none; filter: none; }
+  .spotlight[open] .spotlight-card,
+  .spotlight.is-closing .spotlight-card,
+  .spotlight[open]::backdrop { animation: none; }
   /* Separate rule: a browser without :has() would drop the whole list. */
   .card:has(:focus-visible) { --lift: 0px; }
   .mobile-menu,

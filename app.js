@@ -1,5 +1,6 @@
 import { projects, skills, i18n } from './data.js';
 import { parseProjectHash, projectHash } from './route.js';
+import { searchProjects } from './search.js';
 
 const LANGS = Object.keys(i18n);
 const DEFAULT_LANG = 'uz';
@@ -183,6 +184,10 @@ export function applyLang(lang) {
   for (const node of document.querySelectorAll('[data-i18n-alt]')) {
     const value = t[node.dataset.i18nAlt];
     if (value !== undefined) node.alt = value;
+  }
+  for (const node of document.querySelectorAll('[data-i18n-placeholder]')) {
+    const value = t[node.dataset.i18nPlaceholder];
+    if (value !== undefined) node.placeholder = value;
   }
   for (const node of document.querySelectorAll('[data-i18n-label]')) {
     const value = t[node.dataset.i18nLabel];
@@ -841,9 +846,15 @@ function openProject(id, trigger = null) {
   if (trigger) dialogTrigger = trigger;
   fillDialog(id);
   if (!dialog.open) {
-    dialog.classList.remove('is-closing');
+    dialog.classList.remove('is-closing', 'is-landing');
     dialog.showModal();
     root.classList.add('dialog-open');
+    const zoom = launchFrom(trigger?.closest('.card'), dialog.querySelector('.pd-card'));
+    if (zoom) {
+      // The zoom replaces the CSS pop-in for this opening.
+      dialog.classList.add('is-launching');
+      zoom.finished.catch(() => {}).finally(() => dialog.classList.remove('is-launching'));
+    }
   }
   history.replaceState(null, '', projectHash(id));
 }
@@ -864,6 +875,17 @@ function closeProject() {
     dialog.close();
   };
   if (reducedMotion.matches) { finish(); return; }
+  // Back into the shown project's card when it is on screen (the app-close of iOS).
+  const card = document.querySelector(`.card-more[data-project="${dialogId}"]`)?.closest('.card');
+  const panel = dialog.querySelector('.pd-card');
+  const land = launchFrom(card, panel, true);
+  if (land) {
+    dialog.classList.add('is-landing');
+    const end = () => { finish(); land.cancel(); dialog.classList.remove('is-landing'); };
+    land.finished.catch(() => {}).finally(end);
+    setTimeout(end, 900);
+    return;
+  }
   dialog.classList.add('is-closing');
   dialog.addEventListener('animationend', finish, { once: true });
   setTimeout(finish, DIALOG_CLOSE_FALLBACK_MS);
@@ -899,6 +921,163 @@ function initDialog() {
   };
   window.addEventListener('hashchange', fromHash);
   fromHash();
+}
+
+
+// ---------- iOS motion ----------
+// One spring for script-driven motion; CSS has the same curve as --spring. Browsers without
+// linear() easing get a smooth ease-out instead.
+const SPRING = typeof CSS !== 'undefined' && CSS.supports('transition-timing-function', 'linear(0, 1)')
+  ? 'linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1)'
+  : 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+// App-launch zoom: the dialog panel grows out of (or, with reverse, shrinks back into) a card,
+// like an app opening from its icon. Returns the Animation, or null when there is nothing to do.
+function launchFrom(card, panel, reverse = false) {
+  if (reducedMotion.matches || !card || !card.isConnected || card.hidden || !panel.animate) return null;
+  const from = card.getBoundingClientRect();
+  const to = panel.getBoundingClientRect();
+  // Only from a card that is on screen; otherwise the plain fade is the honest motion.
+  if (!from.width || !to.width || from.bottom < 0 || from.top > window.innerHeight) return null;
+  const start = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+  const frames = [
+    { transform: start, opacity: reverse ? 0 : 0.35 },
+    { transform: 'none', opacity: 1 },
+  ];
+  return panel.animate(reverse ? frames.reverse() : frames, {
+    duration: reverse ? 380 : 620,
+    easing: reverse ? 'cubic-bezier(0.32, 0, 0.2, 1)' : SPRING,
+    fill: reverse ? 'forwards' : 'none',
+  });
+}
+
+// ---------- Spotlight search ----------
+// Ctrl+K (Cmd+K) or / opens a glass search panel. Type to filter; arrows move, Enter opens the
+// project's details. The input is a combobox over a listbox (aria-activedescendant).
+const spot = document.getElementById('spotlight');
+let spotIds = [];
+let spotActive = -1;
+let spotReturn = null;
+
+function highlightTitle(title, query) {
+  const node = el('span', { class: 'spotlight-title' });
+  const q = query.trim().toLowerCase();
+  const i = q ? title.toLowerCase().indexOf(q) : -1;
+  if (i < 0) { node.textContent = title; return node; }
+  node.append(title.slice(0, i), el('mark', { text: title.slice(i, i + q.length) }), title.slice(i + q.length));
+  return node;
+}
+
+function setSpotActive(index, scroll = true) {
+  const input = document.getElementById('spotlight-input');
+  const items = spot.querySelectorAll('.spotlight-item');
+  spotActive = index;
+  items.forEach((item, i) => {
+    item.setAttribute('aria-selected', String(i === index));
+    item.classList.toggle('is-active', i === index);
+  });
+  if (index < 0) { input.removeAttribute('aria-activedescendant'); return; }
+  input.setAttribute('aria-activedescendant', items[index].id);
+  if (scroll) items[index].scrollIntoView({ block: 'nearest' });
+}
+
+function renderSpotlight() {
+  const t = i18n[currentLang];
+  const query = document.getElementById('spotlight-input').value;
+  const results = searchProjects(query, projects, currentLang, c => t[CAT_LABEL[c]]);
+  spotIds = results.map(r => r.project.id);
+  document.getElementById('spotlight-list').replaceChildren(...results.map(({ project: p }, i) => {
+    const title = p.title[currentLang];
+    const thumb = p.img && !missingImages.has(p.img)
+      ? el('img', { src: p.img, alt: '', loading: 'lazy', decoding: 'async', width: '96', height: '60' })
+      : el('span', { class: 'spotlight-ph', style: `--h:${hueFor(p.id)}`, text: initials(title) });
+    const item = el('li', { role: 'option', id: `spot-${p.id}`, class: 'spotlight-item', 'aria-selected': 'false', 'data-project': p.id }, [
+      el('span', { class: 'spotlight-thumb', 'aria-hidden': 'true' }, [thumb]),
+      el('span', { class: 'spotlight-text' }, [
+        highlightTitle(title, query),
+        el('span', { class: 'spotlight-desc', text: p.desc[currentLang] }),
+      ]),
+      el('span', { class: 'spotlight-cats', 'aria-hidden': 'true', text: p.cats.map(c => t[CAT_LABEL[c]]).join(' · ') }),
+    ]);
+    item.addEventListener('click', () => chooseSpot(p.id));
+    const hover = () => { if (spotActive !== i) setSpotActive(i, false); };
+    item.addEventListener('pointermove', hover, { passive: true });
+    return item;
+  }));
+  document.getElementById('spotlight-empty').hidden = results.length > 0;
+  setSpotActive(results.length ? 0 : -1, false);
+  document.getElementById('spotlight-status').textContent = t.searchCount.replace('{n}', String(results.length));
+}
+
+function openSpotlight() {
+  if (!spot || spot.open) return;
+  if (isMenuOpen()) hideMenuNow();
+  spotReturn = document.activeElement;
+  const input = document.getElementById('spotlight-input');
+  input.value = '';
+  renderSpotlight();
+  spot.classList.remove('is-closing');
+  spot.showModal();
+  root.classList.add('dialog-open');
+  input.focus();
+}
+
+function closeSpotlight(restoreFocus = true) {
+  if (!spot.open || spot.classList.contains('is-closing')) return;
+  if (!restoreFocus) spotReturn = null;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    spot.classList.remove('is-closing');
+    spot.close();
+  };
+  if (reducedMotion.matches || !restoreFocus) { finish(); return; }
+  spot.classList.add('is-closing');
+  spot.addEventListener('animationend', finish, { once: true });
+  setTimeout(finish, DIALOG_CLOSE_FALLBACK_MS);
+}
+
+function chooseSpot(id) {
+  closeSpotlight(false);
+  // Open from the project's card when it is on screen, so the zoom has a place to come from.
+  openProject(id, document.querySelector(`.card-more[data-project="${id}"]`));
+}
+
+const isTyping = target => target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]');
+
+function initSpotlight() {
+  if (!spot) return;
+  const input = document.getElementById('spotlight-input');
+  document.getElementById('search-toggle').addEventListener('click', openSpotlight);
+  spot.querySelector('.spotlight-cancel').addEventListener('click', () => closeSpotlight());
+  input.addEventListener('input', renderSpotlight);
+  input.addEventListener('keydown', e => {
+    const n = spotIds.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (n) setSpotActive((spotActive + (e.key === 'ArrowDown' ? 1 : -1) + n) % n);
+    } else if (e.key === 'Enter' && spotActive >= 0) {
+      e.preventDefault();
+      chooseSpot(spotIds[spotActive]);
+    }
+  });
+  spot.addEventListener('cancel', e => { e.preventDefault(); closeSpotlight(); });
+  spot.addEventListener('click', e => { if (e.target === spot) closeSpotlight(); });
+  spot.addEventListener('close', () => {
+    if (!dialog?.open) root.classList.remove('dialog-open');
+    if (spotReturn?.isConnected) spotReturn.focus();
+    spotReturn = null;
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (spot.open) closeSpotlight(); else if (!dialog?.open) openSpotlight();
+    } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping(e.target) && !spot.open && !dialog?.open) {
+      e.preventDefault();
+      openSpotlight();
+    }
+  });
 }
 
 // ---------- Offline / installable ----------
@@ -972,6 +1151,7 @@ function init() {
   initToTop();
   initPalette();
   initDialog();
+  initSpotlight();
 
   root.classList.add('ready');
 
