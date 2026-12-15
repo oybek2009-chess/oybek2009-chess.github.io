@@ -479,7 +479,7 @@ function initStats() {
     if (counts[node.dataset.count] !== undefined) node.textContent = String(counts[node.dataset.count]);
   }
   const row = document.querySelector('.stats');
-  if (!row || !(IntersectionObserver in window) || reducedMotion.matches) return;
+  if (!row || !('IntersectionObserver' in window) || reducedMotion.matches) return;
   const run = () => {
     const start = performance.now();
     const duration = 1400;
@@ -498,6 +498,169 @@ function initStats() {
     run();
   }, { threshold: 0.4 });
   io.observe(row);
+}
+
+// ---------- Pointer glow + magnetic buttons (desktop) ----------
+// One rAF loop while the mouse moves: the glow eases after the pointer, and a hovered
+// magnetic button leans toward it (the translate property, so :active/hover transforms and the
+// card tilt are untouched). Fine pointers only, never with reduced motion.
+const MAGNET_SELECTOR = '.btn-primary, .btn-cta, .hero .btn-ghost, .filter';
+const MAGNET_MAX_PX = 6;
+const GLOW_EASE = 0.12;
+
+function initPointerEffects() {
+  if (!finePointer.matches || reducedMotion.matches) return;
+  const glow = document.querySelector('.pointer-glow');
+  let x = 0;
+  let y = 0;
+  let gx = 0;
+  let gy = 0;
+  let glowPlaced = false;
+  let magnet = null;
+  let looping = false;
+
+  const release = () => {
+    if (magnet) magnet.style.translate = '';
+    magnet = null;
+  };
+  const tick = () => {
+    // Read layout first, then write: no forced extra layouts.
+    let pull = null;
+    if (magnet && magnet.isConnected) {
+      const r = magnet.getBoundingClientRect();
+      const [tx, ty] = (magnet.style.translate || '0px 0px').split(' ').map(parseFloat);
+      const cx = r.left - (tx || 0) + r.width / 2; // centre without the current pull
+      const cy = r.top - (ty || 0) + r.height / 2;
+      const nx = Math.max(-1, Math.min(1, (x - cx) / (r.width / 2)));
+      const ny = Math.max(-1, Math.min(1, (y - cy) / (r.height / 2)));
+      pull = `${(nx * MAGNET_MAX_PX).toFixed(2)}px ${(ny * MAGNET_MAX_PX).toFixed(2)}px`;
+    }
+    if (!glowPlaced) { gx = x; gy = y; glowPlaced = true; }
+    gx += (x - gx) * GLOW_EASE;
+    gy += (y - gy) * GLOW_EASE;
+    if (glow) glow.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+    if (pull) magnet.style.translate = pull;
+    looping = Math.abs(x - gx) > 0.5 || Math.abs(y - gy) > 0.5;
+    if (looping) requestAnimationFrame(tick);
+  };
+  const onMove = e => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX;
+    y = e.clientY;
+    glow?.classList.add('is-on');
+    const next = e.target.closest?.(MAGNET_SELECTOR) || null;
+    if (next !== magnet) { release(); magnet = next; }
+    if (!looping) { looping = true; requestAnimationFrame(tick); }
+  };
+  // Leaving the window: the glow fades out and any pulled button springs back.
+  const onOut = e => {
+    if (e.relatedTarget) return;
+    glow?.classList.remove('is-on');
+    release();
+  };
+  document.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('pointerout', onOut, { passive: true });
+  window.addEventListener('blur', () => { glow?.classList.remove('is-on'); release(); });
+}
+
+// ---------- Reading progress ----------
+// Scroll-driven CSS animation where supported; otherwise this keeps --progress in step.
+function initProgress() {
+  const bar = document.querySelector('.progress');
+  if (!bar || (window.CSS && CSS.supports('animation-timeline: scroll()'))) return;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.setProperty('--progress', max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : '0');
+  };
+  const onScroll = () => {
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update();
+}
+
+// ---------- Back to top ----------
+// Appears once the hero has scrolled away. Lives in the footer, so the phone menu's inert
+// (and its overlay) cover it.
+function initToTop() {
+  const btn = document.getElementById('to-top');
+  const hero = document.querySelector('.hero');
+  if (!btn || !hero) return;
+  btn.hidden = false;
+  const show = on => btn.classList.toggle('is-visible', on);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      show(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    }).observe(hero);
+  } else {
+    const onScroll = () => show(window.scrollY > hero.offsetHeight);
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+  btn.addEventListener('click', () => {
+    // Focus the skip target (top of the content) so keyboard and screen reader users land there too.
+    document.getElementById('main').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  });
+}
+
+// ---------- Load intro ----------
+// The head script adds .intro (not with reduced motion), which keeps the hero parts hidden.
+// Here the letters of "Oybek." are split into spans that rise one by one, then the chip,
+// tagline, buttons, collage and stats fade up (CSS, .intro-run). Under a second in all; once.
+function playIntro() {
+  if (!root.classList.contains('intro')) return;
+  const title = document.querySelector('.hero-title');
+  if (!title) { root.classList.add('intro-run'); return; }
+  const original = [...title.childNodes];
+
+  // Where each glyph sits now (kerning included), and the gradient's box.
+  const range = document.createRange();
+  const chars = [];
+  const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (let i = 0; i < node.length; i++) {
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      chars.push({ ch: node.data[i], left: range.getBoundingClientRect().left });
+    }
+  }
+  const box = title.getBoundingClientRect();
+  const sizeX = box.width * 2.2; // matches background-size: 220% 100% on .hero-title
+  const sizeY = box.height;
+
+  const letters = chars.map((c, i) => el('span', { class: 'intro-letter', 'aria-hidden': 'true', style: `--i:${i}`, text: c.ch }));
+  // Screen readers keep reading the name as before ("Oybek"; the dot was aria-hidden).
+  const name = el('span', { class: 'visually-hidden', text: title.textContent.replace(/\.$/, '') });
+  title.classList.add('is-splitting');
+  title.replaceChildren(name, ...letters);
+
+  // Put each letter exactly where its glyph was and give it its slice of the gradient.
+  const padLeft = parseFloat(getComputedStyle(letters[0]).paddingLeft) || 0;
+  // Measure without the rise animation: its first frame is shifted down, which would shift the
+  // gradient slices too. Turning it off and on again in the same frame does not skip the animation.
+  letters.forEach(l => { l.style.animation = 'none'; });
+  const rects = letters.map(l => l.getBoundingClientRect());
+  letters.forEach(l => { l.style.animation = ''; });
+  letters.forEach((l, i) => {
+    const shift = chars[i].left - (rects[i].left + padLeft);
+    l.style.left = `${shift.toFixed(2)}px`;
+    l.style.backgroundSize = `${sizeX}px ${sizeY}px`;
+    l.style.backgroundPosition = `${-(rects[i].left + shift - box.left)}px ${-(rects[i].top - box.top)}px`;
+  });
+
+  root.classList.add('intro-run');
+  let restored = false;
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    title.replaceChildren(...original);
+    title.classList.remove('is-splitting');
+  };
+  letters[letters.length - 1].addEventListener('animationend', restore, { once: true });
+  setTimeout(restore, 2000);
 }
 
 // ---------- Offline / installable ----------
@@ -528,6 +691,7 @@ function init() {
   applyTheme(storedTheme === 'dark' || storedTheme === 'light'
     ? storedTheme
     : (darkQuery.matches ? 'dark' : 'light'));
+  playIntro();
 
   // Follow the OS theme until the visitor picks one explicitly.
   darkQuery.addEventListener('change', e => {
@@ -557,6 +721,9 @@ function init() {
   initStats();
   initFilters();
   initReveal();
+  initPointerEffects();
+  initProgress();
+  initToTop();
 
   root.classList.add('ready');
 

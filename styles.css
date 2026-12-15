@@ -30,6 +30,8 @@
   --grad-btn: linear-gradient(135deg, #3f5be8, #7c3aed);
   --spot: rgba(99, 102, 241, 0.12);
   --glow: rgba(124, 58, 237, 0.45);
+  --pglow-a: rgba(99, 102, 241, 0.1);
+  --pglow-b: rgba(168, 85, 247, 0.05);
 
   --radius: 20px;
   --radius-sm: 10px;
@@ -64,6 +66,8 @@
   --grad-text: linear-gradient(100deg, #8ca0ff 0%, #b794f6 35%, #f472b6 60%, #8ca0ff 100%);
   --spot: rgba(140, 160, 255, 0.14);
   --glow: rgba(139, 92, 246, 0.55);
+  --pglow-a: rgba(124, 140, 255, 0.2);
+  --pglow-b: rgba(168, 85, 247, 0.1);
   --shadow-hover: 0 14px 36px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(140, 160, 255, 0.18);
   --focus: #a9b8ff;
   color-scheme: dark;
@@ -97,6 +101,8 @@
     --grad-text: linear-gradient(100deg, #8ca0ff 0%, #b794f6 35%, #f472b6 60%, #8ca0ff 100%);
     --spot: rgba(140, 160, 255, 0.14);
     --glow: rgba(139, 92, 246, 0.55);
+    --pglow-a: rgba(124, 140, 255, 0.2);
+    --pglow-b: rgba(168, 85, 247, 0.1);
     --shadow-hover: 0 14px 36px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(140, 160, 255, 0.18);
     --focus: #a9b8ff;
     color-scheme: dark;
@@ -501,7 +507,8 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   font-size: 0.95rem;
   line-height: 1.2;
   text-decoration: none;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s,
+    translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4);
 }
 .btn .icon { flex: none; }
 .btn-sm { min-height: 2.75rem; padding: 0.5rem 1.1rem; font-size: 0.9rem; }
@@ -849,7 +856,7 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0.4rem 0.6rem 0.4rem 1rem;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
@@ -860,7 +867,8 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease,
+    translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4);
 }
 .filter:hover { border-color: var(--accent); }
 .filter:active { transform: translateY(1px); }
@@ -963,8 +971,41 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
     box-shadow: var(--shadow-hover), inset 0 1px 0 var(--glass-highlight);
   }
   .card:hover::after { opacity: 1; }
-  .card:hover .card-media img { transform: scale(1.03); }
+  .card:hover .card-media img { transform: scale(1.04); }
 }
+/* Live border: a gradient ring that runs around the card on (desktop) hover. The conic angle is
+   a registered property so it can animate; where @property is unsupported the same ring shows,
+   standing still. Masked to a 1px ring (content-box vs border-box) and drawn above the media. */
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  --angle: 0deg;
+  background: conic-gradient(from var(--angle), #4361ee, #8b5cf6, #ec4899, #22d3ee, #4361ee);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { border-color: transparent; }
+  .card:hover::before {
+    opacity: 1;
+    animation: card-ring 3.2s linear infinite;
+  }
+}
+@keyframes card-ring { to { --angle: 360deg; } }
 /* While the pointer drives the tilt, follow it closely instead of easing behind. */
 .card.is-tilting { transition: transform 0.08s linear, box-shadow 0.25s ease, border-color 0.25s ease; }
 
@@ -1190,6 +1231,134 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
     transform 0.25s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
+/* ---------- Pointer glow (desktop, app.js) ---------- */
+/* A soft light that trails the mouse behind the content. Only transform/opacity change. */
+.pointer-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 40rem;
+  height: 40rem;
+  margin: -20rem 0 0 -20rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--pglow-a), var(--pglow-b) 50%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.5s ease;
+}
+.pointer-glow.is-on { opacity: 1; }
+
+/* ---------- Reading progress ---------- */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 55; /* over the sticky header, under the phone menu */
+  height: 3px;
+  background: var(--grad-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
+  pointer-events: none;
+}
+/* Scroll-driven where supported (no JS on scroll at all); app.js sets --progress otherwise. */
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes progress-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---------- Back to top ---------- */
+.to-top {
+  position: fixed;
+  right: max(1rem, calc(env(safe-area-inset-right, 0px) + 0.75rem));
+  bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
+  z-index: 40; /* under the header (50) and the phone menu (60) */
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-hover), inset 0 1px 0 var(--glass-highlight);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 0.75rem;
+  transition: opacity 0.25s ease, translate 0.25s ease, visibility 0.25s, border-color 0.15s;
+}
+.to-top[hidden] { display: none; }
+.to-top.is-visible { opacity: 1; visibility: visible; translate: none; }
+.to-top:hover { border-color: var(--accent); }
+.to-top .icon { width: 1.25rem; height: 1.25rem; }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .to-top {
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    background: var(--glass);
+  }
+}
+
+/* ---------- Load intro (app.js; the head script adds .intro) ---------- */
+/* Until app.js starts the intro the hero parts wait hidden; if it never does, they appear
+   after 1.5s anyway (same safety net as i18n-pending, and it also restores visibility). */
+html.intro:not(.intro-run) :is(.hero-hello, .hero-title, .hero-tagline, .hero-actions, .hero-collage, .stats) {
+  opacity: 0;
+  animation: intro-failsafe 0s 1.5s forwards;
+}
+@keyframes intro-failsafe { to { opacity: 1; visibility: visible; } }
+
+html.intro-run :is(.hero-hello, .hero-tagline, .hero-actions, .stats) {
+  animation: intro-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+html.intro-run .hero-hello { animation-delay: 0.2s; }
+html.intro-run .hero-tagline { animation-delay: 0.3s; }
+html.intro-run .hero-actions { animation-delay: 0.38s; }
+html.intro-run .stats { animation-delay: 0.5s; }
+/* The collage's own entrance, folded into the sequence. */
+html.intro-run .hero-collage { animation: collage-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.42s both; }
+@keyframes intro-up {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: none; }
+}
+
+/* Letters of "Oybek." rise one after another. Each letter paints its own slice of the name's
+   gradient (size/position set by app.js), so the colours stay continuous. The padding (with
+   equal negative margins, so layout is unchanged) gives the glyph ink and the "y" descender
+   room inside each letter's painted box. */
+.hero-title.is-splitting {
+  background: none;
+  animation-play-state: paused;
+}
+.intro-letter {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.1em 0.18em 0.05em;
+  margin: 0 -0.1em -0.18em -0.05em;
+  background-image: var(--grad-text);
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: intro-letter 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+@keyframes intro-letter {
+  from { opacity: 0; transform: translateY(0.45em); }
+  to { opacity: 1; transform: none; }
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   margin-top: 2rem;
@@ -1266,6 +1435,12 @@ html.menu-open .menu-btn { border-color: transparent; background: transparent; }
   .hero-collage,
   .collage-frame { animation: none; }
   .collage-layer { transform: none; transition: none; }
+  .card::before,
+  .card:hover::before { animation: none; }
+  .pointer-glow { display: none; }
+  .to-top { transition: none; }
+  /* Scroll-driven bar: keep it tracking the scroll position (its duration is not time). */
+  .progress { animation-duration: auto !important; }
   .reveal { opacity: 1; translate: none; }
   /* Separate rule: a browser without :has() would drop the whole list. */
   .card:has(:focus-visible) { --lift: 0px; }

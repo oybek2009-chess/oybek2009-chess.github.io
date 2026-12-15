@@ -38,6 +38,8 @@
       if (l === 'uz' || l === 'en') d.setAttribute('lang', l);
       // Hide Uzbek text briefly until app.js swaps in English (CSS reveals it anyway after 1.5s).
       if (l === 'en') d.classList.add('i18n-pending');
+      // Load intro (app.js plays it): hero parts wait hidden; CSS shows them anyway after 1.5s.
+      if (window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro');
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
@@ -45,6 +47,8 @@
 </head>
 <body>
   <div class="aurora" aria-hidden="true"><span class="blob blob-a"></span><span class="blob blob-b"></span><span class="blob blob-c"></span></div>
+  <div class="pointer-glow" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main" data-i18n="skip">Asosiy qismga o'tish</a>
 
   <header class="site-header">
@@ -229,6 +233,10 @@
         <a href="https://t.me/x3_stone" target="_blank" rel="noopener">Telegram</a>
       </p>
     </div>
+    <!-- In the footer so the phone menu's inert covers it; app.js shows it past the hero. -->
+    <button type="button" class="to-top" id="to-top" data-i18n-aria="toTop" aria-label="Yuqoriga qaytish" hidden>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>
+    </button>
   </footer>
 </body>
 </html>
