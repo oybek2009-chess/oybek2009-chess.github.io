@@ -4,6 +4,20 @@ const PAGES = 'https://oybek2009-chess.github.io/';
 
 export const projects = [
   {
+    id: 'road-to-grandmaster',
+    cats: ['game', 'learn'],
+    title: { uz: 'Road to Grandmaster', en: 'Road to Grandmaster' },
+    desc: { uz: "Premium shaxmat akademiyasi: taktika, debyut, endshpil va bot bilan mashg'ulotlar.", en: 'Premium chess academy: tactics, openings, endgames and practice against a bot.' },
+    about: {
+      uz: "Road to Grandmaster — shaxmatni tizimli o'rganish uchun rus tilidagi interaktiv akademiya. Premium yog'och doska, hajmli figuralar, ikki soatlik kunlik reja, XP va shaxsiy kundalik. Natijalar shu brauzerda saqlanadi.",
+      en: "Road to Grandmaster is an interactive Russian-language chess academy with a premium wood board, dimensional pieces, a two-hour daily routine, XP and a training journal. Progress is saved in the browser.",
+    },
+    tags: ['HTML', 'JavaScript', GAME],
+    repo: GH + 'oybek2009-chess.github.io/tree/main/road-to-grandmaster',
+    live: PAGES + 'road-to-grandmaster/',
+    img: 'road-to-grandmaster/staunton-luxe.png',
+  },
+  {
     id: 'shaxmat',
     cats: ['game', 'learn'],
     title: { uz: 'Shaxmat Akademiyasi', en: 'Chess Academy' },
@@ -145,7 +159,7 @@ export const i18n = {
     hello: 'Salom, men',
     seeProjects: "Loyihalarni ko'rish",
     projects: 'Loyihalar',
-    projectsSub: "Hammasi bepul, brauzerda ishlaydi va o'zbek tilida.",
+    projectsSub: "Hammasi bepul, brauzerda ishlaydi.",
     skills: "Ko'nikmalar",
     open: 'Ochish',
     code: 'Kod',
@@ -215,7 +229,7 @@ export const i18n = {
     hello: "Hi, I'm",
     seeProjects: 'See projects',
     projects: 'Projects',
-    projectsSub: 'All free, all in the browser, all in Uzbek.',
+    projectsSub: 'All free, all in the browser.',
     skills: 'Skills',
     open: 'Open',
     code: 'Code',
