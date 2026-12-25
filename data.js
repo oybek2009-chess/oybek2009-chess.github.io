@@ -15,7 +15,7 @@ export const projects = [
     tags: ['HTML', 'JavaScript', GAME],
     repo: GH + 'oybek2009-chess.github.io/tree/main/road-to-grandmaster',
     live: PAGES + 'road-to-grandmaster/',
-    img: 'road-to-grandmaster/staunton-luxe.png',
+    img: 'img/road-to-grandmaster.webp',
   },
   {
     id: 'shaxmat',
