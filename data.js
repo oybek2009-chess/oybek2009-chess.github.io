@@ -13,7 +13,7 @@ export const projects = [
       en: "Road to Grandmaster is an interactive Russian-language chess academy with a premium wood board, dimensional pieces, a two-hour daily routine, XP and a training journal. Progress is saved in the browser.",
     },
     tags: ['HTML', 'JavaScript', GAME],
-    repo: GH + 'oybek2009-chess.github.io/tree/main/road-to-grandmaster',
+    repo: GH + 'road-to-grandmaster',
     live: PAGES + 'road-to-grandmaster/',
     img: 'img/road-to-grandmaster.webp',
   },
