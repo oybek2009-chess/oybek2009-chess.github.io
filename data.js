@@ -4,6 +4,20 @@ const PAGES = 'https://oybek2009-chess.github.io/';
 
 export const projects = [
   {
+    id: 'reality-angel',
+    cats: ['tools'],
+    title: { uz: 'REALITY / ANGEL', en: 'REALITY / ANGEL' },
+    desc: { uz: "CRT uslubidagi tasvir tahlili, glitch effektlari va jonli audio vizualizatsiyasi.", en: 'A CRT-style image processing and live audio visualization laboratory.' },
+    about: {
+      uz: "REALITY / ANGEL — ikkita fullscreen rejimli eksperimental laboratoriya. REALITY rasmni tahlil qiladi, glitch va dithering effektlarini qo'llaydi, A/B solishtirish va PNG eksportini taqdim etadi. ANGEL audio spektri, spektrogramma, mikrofon, osiloskop va interaktiv terminal bilan ishlaydi. Fayllar brauzerning o'zida qayta ishlanadi.",
+      en: 'REALITY / ANGEL is an experimental two-mode fullscreen laboratory. REALITY analyzes images with glitch and dithering effects, A/B comparison and PNG export. ANGEL features an audio spectrum, spectrogram, microphone input, oscilloscope and interactive terminal. Files are processed locally in the browser.',
+    },
+    tags: ['HTML', 'CSS', 'JavaScript', 'Canvas', 'Web Audio'],
+    repo: GH + 'reality-angel',
+    live: PAGES + 'reality-angel/',
+    img: PAGES + 'reality-angel/assets/reality.webp',
+  },
+  {
     id: 'road-to-grandmaster',
     cats: ['game', 'learn'],
     title: { uz: 'Road to Grandmaster', en: 'Road to Grandmaster' },
